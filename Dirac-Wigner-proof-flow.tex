@@ -1,7 +1,7 @@
 % Run twice using pdflatex -jobname=Mathematical-proof-flow Dirac-Wigner-proof-flow.tex
 % All dimensions in the drawing are in PDF points.
 \documentclass{article}
-\usepackage[paperwidth=1260bp,paperheight=1932bp,margin=0pt]{geometry}
+\usepackage[paperwidth=1260bp,paperheight=2444bp,margin=0pt]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{newtxtext,newtxmath}
 \usepackage[default]{sourcesanspro}
@@ -26,10 +26,14 @@
 \definecolor{navy}{HTML}{0B3253}
 \definecolor{ice}{HTML}{9DE8DD}
 \newcommand{\repo}{https://github.com/markjeveritt/Quantum-Mechanics-as-a-Relativistic-Statistical-Theory}
-\newcommand{\revision}{672405a17d47d60c1ec4a9b08d5470deb70359f9}
+\newcommand{\revision}{8348b3cace30f5ba270141ce2df85330cb2dd86e}
 \newcommand{\src}[3]{\href{\repo/blob/\revision/#1.lean\#L#2}{#3}}
 \newcommand{\ms}[2]{\src{MassShell}{#1}{#2}}
 \newcommand{\wa}[2]{\src{WeakAdjoint}{#1}{#2}}
+\newcommand{\cf}[2]{\src{CliffordFields}{#1}{#2}}
+\newcommand{\FF}{\mathbf F}
+\newcommand{\GG}{\mathbf G}
+\newcommand{\fields}{\mathcal A}
 \newcommand{\eps}{\epsilon}
 \newcommand{\bid}{\overleftrightarrow{\mathcal P}}
 \newcommand{\Hk}{\mathbf H_\kappa}
@@ -50,16 +54,17 @@
   \fill[#5] (#1,#2) rectangle ++(4.5,#4);
   \node[outer sep=0pt,inner sep=0pt,minimum width=#3bp,minimum height=#4bp]
     (#6) at (#1+#3/2,#2+#4/2) {};}
-% Reuse the same type and spacing for the two parallel inputs.
-\newcommand{\boxstep}[9]{% x, y, height, colour, node, heading, references, text, formula
-  \panel{#1}{#2}{570}{#3}{#4}{#5}
-  \atleft{#1+19}{#2+25}{\sz{23.5}{26}\bfseries\color{#4}#6}
-  \atright{#1+555}{#2+25}{\color{#4}\reftext{#7}}
-  \node[anchor=north west,inner sep=0pt,text width=535bp] at (#1+19,#2+47)
-    {\sz{19.2}{23.1}\raggedright\hyphenpenalty=10000  #8\par};
-  \midtext{#1+285}{#2+#3-33}{\sz{21.3}{24}#9}}
-\tikzset{flow/.style={draw=arrow,line width=2bp,-{Stealth[length=8.5bp,width=9bp]},shorten >=1.8bp},
-         rail/.style={draw=arrow,line width=2bp,rounded corners=5bp}}
+
+% The central arrow carries the results already established to each successive step.
+% Top, colour, node name, heading, references, explanation and formula.
+\newcommand{\step}[7]{%
+  \panel{40}{#1}{1180}{112}{#2}{#3}
+  \atleft{60}{#1+24}{\sz{23.5}{26}\bfseries\color{#2}#4}
+  \atright{1200}{#1+24}{\color{#2}\reftext{#5}}
+  \node[anchor=north west,inner sep=0pt,text width=643bp] at (60,#1+46)
+    {\sz{19.4}{24.3}\raggedright\hyphenpenalty=10000 #6\par};
+  \midtext{952}{#1+72}{\sz{22}{25}#7}}
+\tikzset{flow/.style={draw=arrow,line width=2bp,-{Stealth[length=8.5bp,width=9bp]},shorten >=1.8bp}}
 \newcommand{\down}[2]{\draw[flow] (#1.south) -- (#2.north);}
 \begin{document}
 \noindent
@@ -75,70 +80,88 @@
 \key{480}{scope}{Scope}
 \atright{1220}{132}{\sz{16}{19}\color{muted}A denotes an ansatz and P a motivating principle. Select a heading to open the Lean source.}
 \draw[line,line width=1bp] (40,157)--(1220,157);
-\atleft{40}{184}{\sz{18.5}{21}\bfseries\color{muted}THE RELATIVISTIC ENSEMBLE}
-\atleft{650}{184}{\sz{18.5}{21}\bfseries\color{muted}THE LAW OF COMPOSITION}
 
-% Both inputs are needed. No arrow from the mass shell to the product assumptions.
-\boxstep{40}{209}{176}{choice}{factor}
- {\ms{85}{Factorise the mass shell}}{A1--2 \enspace / \enspace P I, II}
- {In flat phase spacetime retain both sheets of the massive shell. Require a finite-dimensional complex matrix $K(p)$, linear in $p$, satisfying the square identity for every four-momentum.}
+% A2 supplies a square identity. The Clifford relations are a theorem.
+\step{180}{choice}{factor}
+ {\ms{85}{Factorise the relativistic mass shell}}{A1--2 \enspace / \enspace P I, II}
+ {Retain both massive sheets in flat phase spacetime. Take a complex
+ matrix linear in $p$. Require the square identity even off shell.}
  {$\displaystyle K(p)=A^\mu p_\mu,\qquad K(p)^2=p^\mu p_\mu\,\mathbf 1_N.$}
 
-\boxstep{650}{209}{176}{choice}{law}
- {\ms{3789}{A universal local product}}{A11--16, A18 \enspace / \enspace P I, II, III}
- {Require associativity, affine symplectic covariance and ordinary multiplication by constant matrices. At each order use a finite bidifferential operator with symbol $p_n$ graded as in \ms{3798}{A18}.}
- {$\displaystyle F\star G=\textstyle\sum_{n\ge0}\lambda^n C_n(F,G),\qquad p_n(\xi,t\eta)=t^n p_n(\xi,\eta).$}
-
-\boxstep{40}{415}{176}{theory}{cliff}
- {\ms{108}{The Clifford relations}}{Eq.\ (85)}
- {Polarise the square at $p+q$ to obtain the anticommutator.
- \ms{1562}{Four is the smallest possible dimension.} At this minimum,
- \ms{1327}{the projector has rank two} on either sheet.}
+\step{318}{theory}{clifford}
+ {\ms{108}{Derive the Clifford relations and the minimum dimension}}{Eqs.\ (4), (85)}
+ {Polarising the identity at $p+q$ gives the anticommutator.
+ \ms{1485}{Four divides every admissible dimension} and \ms{1461}{four components suffice}.}
  {$\displaystyle \{A^\mu,A^\nu\}=2\eta^{\mu\nu}\mathbf 1_N,\qquad N_{\min}=4.$}
+\down{factor}{clifford}
 
-\boxstep{650}{415}{176}{ded}{canonical}
- {\ms{2972}{Canonical contractions}}{Eqs.\ (55), (62), (71)}
- {Neutrality and associativity fix the matrix contraction.
- Covariance and grading select powers of the Poisson operator.
- \ms{2988}{$C_0(I,I)=I$ fixes $a_0=1$}. \ms{1178}{Associativity fixes $a_n$ given $a_1$.}}
- {$\displaystyle C_n(F,G)=a_n F\bid^{\,n}G,\qquad a_n=\frac{a_1^n}{n!}.$}
+\step{456}{choice}{minimal}
+ {\ms{1562}{Choose the minimal complex representation}}{A3 \enspace / \enspace P II \qquad Smooth fields as in A12}
+ {Choose the \ms{1444}{four-component realisation}. On phase space $\Gamma$ include
+ smooth complex scalar fields acting as multiples of the identity.}
+ {$\displaystyle N=4,\quad A^\mu=\gamma^\mu,\quad z=(x,p)\in\Gamma.$}
+\down{clifford}{minimal}
 
-\boxstep{40}{621}{176}{choice}{generator}
- {\wa{205}{Select the massive sector}}{A3--4, A6--8 \enspace / \enspace P II, III, IV}
- {Choose the minimal representation $\gamma^\mu$ and smooth real $\kappa_\mu$.
- For $m>0$ and $\Delta=\sqrt{\kappa^\mu\kappa_\mu}>0$, take a nonzero shell
- density $\Wz$ in the full rank-two block selected by $\Pi_+$.}
+\step{594}{theory}{fields}
+ {\cf{137}{Why the fields are matrix-valued}}{Ordinary multiplication \enspace / \enspace before Eq.\ (40)}
+ {\cf{61}{Products and linear combinations of the $\gamma^\mu$ give every matrix unit $E_{ij}$.}
+ \cf{104}{With smooth coefficients they span all smooth matrix fields.}}
+ {$\displaystyle \fields=C^\infty\!\big(\Gamma,M_4(\mathbb C)\big),
+ \quad \FF(z)=\sum_{i,j} f_{ij}(z)E_{ij}.$}
+\down{minimal}{fields}
+
+\step{732}{choice}{sector}
+ {\wa{205}{Select the massive sector in the four-component space}}{A4, A6--8 \enspace / \enspace P II, III, IV}
+ {Take $m>0$, smooth real $\kappa_\mu$ and $\Delta=\sqrt{\kappa^\mu\kappa_\mu}>0$.
+ Retain \ms{4973}{all populations and coherences} of a nonzero ensemble in the \ms{1327}{rank-two block}.}
  {$\displaystyle \Hk=\gamma^\mu\kappa_\mu-mc^2\Id,\quad
-   \Pi_+=\tfrac12(\Id+\gamma^\mu\kappa_\mu/\Delta).$}
+ \Pi_+=\tfrac12(\Id+\gamma^\mu\kappa_\mu/\Delta).$}
+\down{fields}{sector}
 
-\boxstep{650}{621}{176}{choice}{adjoint}
- {\ms{2415}{Fix the signed response}}{A12 \enspace / \enspace P III, V \enspace / \enspace Eq.\ (72)}
- {For real $\lambda$, require $(F\star G)^\dd=G^\dd\star F^\dd$.
- \ms{2426}{This forces $a_1$ to be purely imaginary.} Choose the signed response on a unit canonical pair by first-order matching.}
+\step{870}{ded}{kernel}
+ {\ms{4049}{The selected classical ensemble lies in the kernel}}{Eqs.\ (29), (86)}
+ {On shell $\Delta=mc^2$, so $\Hk\Pi_+=(\Delta-mc^2)\Pi_+=0$.
+ Hence a nonzero projected shell density obeys both constraints.}
+ {$\displaystyle \Wz=\Pi_+\Wz\Pi_+\ne0\ \Longrightarrow\
+ \Hk\Wz=0=\Wz\Hk.$}
+\down{sector}{kernel}
+
+% A11 and A12 introduce a law on the matrix algebra just derived.
+\step{1008}{choice}{law}
+ {\ms{3789}{Introduce one law of composition on these matrix fields}}{A11--16, A18 \enspace / \enspace P I, II, III \enspace / \enspace Eq.\ (40)}
+ {Require associativity, affine symplectic covariance and constant matrix
+ neutrality. Grade the local bidifferential symbols by \ms{3798}{$p_n(\xi,t\eta)=t^n p_n(\xi,\eta)$}.}
+ {$\displaystyle \FF,\GG\in\fields,\qquad
+    \FF\star\GG=\sum_{n\ge0}\lambda^n C_n(\FF,\GG).$}
+\down{kernel}{law}
+
+\step{1146}{ded}{canonical}
+ {\ms{2972}{Reduce each coefficient to canonical Poisson contractions}}{Eqs.\ (55), (62), (71)}
+ {Neutrality and associativity fix the matrix contraction. Covariance and
+ grading select powers of $\bid$. \ms{2988}{The unit fixes $a_0=1$}. \ms{1178}{Associativity fixes $a_n$ given $a_1$.}}
+ {$\displaystyle C_n(\FF,\GG)=a_n\,\FF\bid^{\,n}\GG,\qquad a_n=\frac{a_1^n}{n!}.$}
+\down{law}{canonical}
+
+\step{1284}{choice}{response}
+ {\ms{2415}{Fix the signed first-order response}}{A12 \enspace / \enspace P III, V \enspace / \enspace Eq.\ (72)}
+ {For real $\lambda$, require $(\FF\star\GG)^\dd=\GG^\dd\star\FF^\dd$.
+ \ms{2426}{This makes $a_1$ imaginary.}
+ Match the signed response on a unit canonical pair.}
  {$\displaystyle \overline{a_1}=-a_1,\qquad \operatorname{Im}a_1=\tfrac12
        \quad\Longrightarrow\quad a_1=\tfrac i2.$}
+\down{canonical}{response}
 
-\boxstep{40}{827}{176}{ded}{classical}
- {\ms{4049}{The classical zero sector}}{Eqs.\ (29), (86)}
- {On the mass shell $\Delta=mc^2$, so $\Hk\Pi_+=(\Delta-mc^2)\Pi_+=0$.
- The projected density therefore satisfies both constraints as a distribution on phase space.}
- {$\displaystyle \Wz=\Pi_+\Wz\Pi_+\ne0 \quad\Longrightarrow\quad
-   \Hk\Wz=0=\Wz\Hk.$}
+\step{1422}{theory}{moyal}
+ {\ms{3850}{The unique formal Weyl--Moyal product}}{Eqs.\ (73), (87)}
+ {\ms{3815}{The exponential obeys the product assumptions.} \wa{259}{The weak action with one distribution} is fixed by agreement on smooth densities.}
+ {$\displaystyle \FF\star\GG=\FF\exp\!\left(\frac{i\lambda}{2}\bid\right)\GG,
+   \quad C_0(\FF,\GG)=\FF\GG.$}
+\down{response}{moyal}
 
-\boxstep{650}{827}{176}{theory}{moyal}
- {\ms{3850}{The unique Weyl--Moyal product}}{Eqs.\ (73), (87)}
- {\ms{3815}{The exponential satisfies all the product assumptions.}
- \wa{259}{Its weakly continuous extension} to one distributional argument is unique given agreement on smooth densities.}
- {$\displaystyle F\star G=F\exp\!\left(\frac{i\lambda}{2}\bid\right)G,\qquad C_0(F,G)=FG.$}
-\down{factor}{cliff} \down{cliff}{generator} \down{generator}{classical}
-\down{law}{canonical} \down{canonical}{adjoint} \down{adjoint}{moyal}
-\draw[rail] (classical.south)--(325,1024)--(935,1024)--(moyal.south);
-\fill[arrow] (630,1024) circle[radius=3.3bp];
-\draw[flow] (630,1024)--(630,1048);
-
-\begin{scope}[shift={(0,88)}]
+\begin{scope}[shift={(0,600)}]
 % Continue the classical sector by the left equation with a constant shift.
 \panel{40}{960}{1180}{112}{choice}{shift}
+\down{moyal}{shift}
 \atleft{60}{985}{\sz{24}{28}\bfseries\color{choice}\wa{349}{Preserve the selected spectral sector}}
 \atright{1200}{985}{\color{choice}\reftext{A21 \enspace / \enspace P II, IV \enspace / \enspace Eq.\ (82)}}
 \atleft{60}{1020}{\sz{19.4}{23}Take a formal ensemble $\Wl=\sum_{n\ge0}\lambda^n\mathbf W_n$ with $\mathbf W_n^\dd=\mathbf W_n$ at every order.}
