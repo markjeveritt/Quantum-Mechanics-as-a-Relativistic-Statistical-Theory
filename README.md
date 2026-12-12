@@ -2,31 +2,38 @@
 
 This repository formalises selected arguments from Mark Everitt's *Quantum Mechanics as a Relativistic Statistical Theory* in Lean 4, using Mathlib. The equation and ansatz numbers in the source refer to the manuscript dated 14 October 2026. [Read the public preprint on arXiv](https://arxiv.org/abs/2608.29353).
 
-**[Open the connected mathematical proof flow](Mathematical-proof-flow.pdf)**.
-Each heading links to the relevant Lean source in the revision used to draw the diagram.
-The [LaTeX source](Mathematical-proof-flow.tex) builds with two runs of pdfLaTeX.
+**[Recovery of the two-sided Dirac–Wigner equations](Mathematical-proof-flow.pdf)**
+
+The diagram follows the mass-shell and composition arguments to Eqs. (84) and (89),
+then identifies the physical scale and the minimally coupled generator in Section 4.
+Select a heading to open the corresponding Lean source.
+To rebuild the [revised diagram](Dirac-Wigner-proof-flow.tex), run
+`pdflatex -jobname=Mathematical-proof-flow Dirac-Wigner-proof-flow.tex` twice.
+The earlier [diagram source](Mathematical-proof-flow.tex) includes the separate
+free-particle existence argument.
 
 Most of this material was generated with AI assistance. The
 [initial argument](mass_shell_argument.pdf) and [original diagram](mass_shell_flow.pdf)
 record the development of the formalisation. The mathematical proof flow above
-reflects the current Lean results. I regard this as work in progress and make
+follows the main argument. I regard this as work in progress and make
 no claim that formalisation alone substantiates the physical argument.
 
 ## Reading the argument
 
-For the massive free generator, start with
-`theorem_unique_product_and_action_with_real_free_continuation` in
-[RealFreeContinuation.lean](RealFreeContinuation.lean). It starts with compatible
-classical data and proves existence of a self-adjoint series. The product and weak
-action are unique in the stated class. The theorem asserts existence of the state
-without requiring it to be unique.
+Start with `theorem_two_sided_equations_from_shifted_sector` in
+[WeakAdjoint.lean](WeakAdjoint.lean). This theorem takes the left constraint (82)
+with an unknown real constant $\epsilon$. Given a nonzero classical ensemble in
+the selected kernel and a proposed Dirac self-adjoint continuation, it identifies
+the product and its weak action, proves $\epsilon=0$ and derives the two equations
 
-For more general generators, the conditional result for a distribution-valued ensemble is
-`theorem_distributional_argument_from_graded_fields` in [WeakAdjoint.lean](WeakAdjoint.lean).
-It starts with a proposed product, an action on distributions and a proposed formal
-state. It identifies the product and action, then derives the two-sided equations
-and all-order preservation in the Dirac self-adjoint sector. Definitions beginning
-with `ansatz_` mark assumptions. The numbering below follows the paper.
+$$
+H_\kappa\star W_\lambda=0=W_\lambda\star H_\kappa.
+$$
+
+For $\kappa_\mu=cp_\mu-qA_\mu$ and $\lambda=\hbar$, these are the two
+Dirac–Wigner equations in the formal, fixed-gauge comparison of Section 4.
+The [existence theorem for massive free data](#existence-for-general-massive-free-data)
+is a separate result. Definitions beginning with `ansatz_` mark assumptions.
 
 ### From the square identity to the matrix algebra
 
@@ -77,13 +84,27 @@ The Dirac adjoint law extends to this action at every order. For the explicit
 four-component pencil and real
 $\kappa$, Lean derives $H_\kappa^\ddagger=H_\kappa$ using the metric $\gamma^0$.
 
-Take a real formal parameter and require $W_n^\ddagger=W_n$ at **every** order,
-as in the reality conditions after Eq. (41). The left zero-sector equation (A21)
-then gives
+### Why the spectral value in Eq. (83) is zero
+
+For the left constraint $(H_\kappa-\epsilon I)\star W_\lambda=0$,
+A15 and weak extension give $H_\kappa\star W_\lambda=\epsilon W_\lambda$.
+The coefficient of order zero is fixed by the ordinary product and the
+classical kernel condition in Eq. (29),
 
 $$
-0=(H_\kappa\star W_\lambda)^\ddagger
-  = W_\lambda\star H_\kappa.
+\epsilon W_0=C_0(H_\kappa,W_0)=H_\kappa W_0=0.
+$$
+
+Since $W_0\ne 0$ and $\epsilon$ is a single real constant, $\epsilon=0$.
+If the spectral value were a series in $\lambda$, this argument would fix
+only its constant term. The proof is
+`lemma_nonzero_classical_ensemble_forces_zero_spectral_value`.
+
+For a real formal parameter and $W_n^\ddagger=W_n$ at every order, the
+adjoint law now gives
+
+$$
+0=(H_\kappa\star W_\lambda)^\ddagger=W_\lambda\star H_\kappa.
 $$
 
 Consequently A20 follows. The converse fails even with nonzero classical shell
@@ -110,7 +131,8 @@ mass $m>0$ take $H_{\rm free}=c(\gamma^\mu p_\mu-mcI)$. The argument of
 `free_generator` is the momentum scale $mc$, and the Lean generator is
 $H=H_{\rm free}/c$. This constant rescaling preserves both zero equations.
 
-**Self-adjoint ensembles.** The theorem `theorem_real_free_continuation_iff`
+**Self-adjoint ensembles.** See [RealFreeContinuation.lean](RealFreeContinuation.lean).
+The theorem `theorem_real_free_continuation_iff`
 proves that a two-sided formal solution with $W_0=F$ and $W_n^\ddagger=W_n$
 at every order exists exactly when
 

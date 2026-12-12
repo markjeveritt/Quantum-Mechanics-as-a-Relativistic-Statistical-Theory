@@ -1,0 +1,207 @@
+% Run twice using pdflatex -jobname=Mathematical-proof-flow Dirac-Wigner-proof-flow.tex
+% All dimensions in the drawing are in PDF points.
+\documentclass{article}
+\usepackage[paperwidth=1260bp,paperheight=1932bp,margin=0pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[default]{sourcesanspro}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks,pdftitle={Recovering the two-sided Dirac-Wigner equations},
+  pdfsubject={Mathematical proof flow for Quantum Mechanics as a Relativistic Statistical Theory}]{hyperref}
+\pagestyle{empty}
+\pdfobjcompresslevel=0
+\definecolor{ink}{HTML}{102F42}
+\definecolor{muted}{HTML}{405C6C}
+\definecolor{line}{HTML}{C8D6DB}
+\definecolor{arrow}{HTML}{466272}
+\definecolor{choice}{HTML}{91500C}
+\definecolor{choicebg}{HTML}{FDF6E9}
+\definecolor{ded}{HTML}{00685D}
+\definecolor{dedbg}{HTML}{EAF6F3}
+\definecolor{theory}{HTML}{1F508F}
+\definecolor{theorybg}{HTML}{EAF1FC}
+\definecolor{scope}{HTML}{684780}
+\definecolor{scopebg}{HTML}{F5F0F9}
+\definecolor{navy}{HTML}{0B3253}
+\definecolor{ice}{HTML}{9DE8DD}
+\newcommand{\repo}{https://github.com/markjeveritt/Quantum-Mechanics-as-a-Relativistic-Statistical-Theory}
+\newcommand{\revision}{672405a17d47d60c1ec4a9b08d5470deb70359f9}
+\newcommand{\src}[3]{\href{\repo/blob/\revision/#1.lean\#L#2}{#3}}
+\newcommand{\ms}[2]{\src{MassShell}{#1}{#2}}
+\newcommand{\wa}[2]{\src{WeakAdjoint}{#1}{#2}}
+\newcommand{\eps}{\epsilon}
+\newcommand{\bid}{\overleftrightarrow{\mathcal P}}
+\newcommand{\Hk}{\mathbf H_\kappa}
+\newcommand{\Wl}{\mathbf W_\lambda}
+\newcommand{\Wz}{\mathbf W_0}
+\newcommand{\Id}{\mathbf 1_4}
+\newcommand{\dd}{\ddagger}
+\newcommand{\sz}[2]{\fontsize{#1bp}{#2bp}\selectfont}
+\newcommand{\atleft}[3]{\node[anchor=west,inner sep=0pt] at (#1,#2) {#3};}
+\newcommand{\atright}[3]{\node[anchor=east,inner sep=0pt] at (#1,#2) {#3};}
+\newcommand{\midtext}[3]{\node[inner sep=0pt] at (#1,#2) {#3};}
+\newcommand{\key}[3]{%
+  \fill[#2] (#1,124) rectangle ++(5,16);
+  \atleft{#1+12}{132}{\sz{16.5}{19}\bfseries\color{#2}#3}}
+\newcommand{\reftext}[1]{{\sz{15.5}{18}\bfseries #1}}
+\newcommand{\panel}[6]{% x, y, width, height, colour, node name
+  \fill[#5bg] (#1,#2) rectangle ++(#3,#4);
+  \fill[#5] (#1,#2) rectangle ++(4.5,#4);
+  \node[outer sep=0pt,inner sep=0pt,minimum width=#3bp,minimum height=#4bp]
+    (#6) at (#1+#3/2,#2+#4/2) {};}
+% Reuse the same type and spacing for the two parallel inputs.
+\newcommand{\boxstep}[9]{% x, y, height, colour, node, heading, references, text, formula
+  \panel{#1}{#2}{570}{#3}{#4}{#5}
+  \atleft{#1+19}{#2+25}{\sz{23.5}{26}\bfseries\color{#4}#6}
+  \atright{#1+555}{#2+25}{\color{#4}\reftext{#7}}
+  \node[anchor=north west,inner sep=0pt,text width=535bp] at (#1+19,#2+47)
+    {\sz{19.2}{23.1}\raggedright\hyphenpenalty=10000  #8\par};
+  \midtext{#1+285}{#2+#3-33}{\sz{21.3}{24}#9}}
+\tikzset{flow/.style={draw=arrow,line width=2bp,-{Stealth[length=8.5bp,width=9bp]},shorten >=1.8bp},
+         rail/.style={draw=arrow,line width=2bp,rounded corners=5bp}}
+\newcommand{\down}[2]{\draw[flow] (#1.south) -- (#2.north);}
+\begin{document}
+\noindent
+\begin{tikzpicture}[remember picture,overlay,shift={(current page.north west)},
+    x=1bp,y=-1bp,font=\sffamily,text=ink]
+\fill[navy] (0,0) rectangle (1260,7);
+\atleft{40}{35}{\sz{15}{18}\color{ded}\bfseries QUANTUM MECHANICS AS A RELATIVISTIC STATISTICAL THEORY}
+\atright{1220}{35}{\sz{15}{18}\color{muted}\bfseries MATHEMATICAL PROOF FLOW \quad / \quad \href{\repo/tree/\revision}{LEAN 4.36.0}}
+\atleft{40}{81}{\rmfamily\sz{43}{48}Recovering the two-sided Dirac--Wigner equations}
+\key{40}{choice}{Assumption or choice}
+\key{242}{ded}{Deduction}
+\key{369}{theory}{Theorem}
+\key{480}{scope}{Scope}
+\atright{1220}{132}{\sz{16}{19}\color{muted}A denotes an ansatz and P a motivating principle. Select a heading to open the Lean source.}
+\draw[line,line width=1bp] (40,157)--(1220,157);
+\atleft{40}{184}{\sz{18.5}{21}\bfseries\color{muted}THE RELATIVISTIC ENSEMBLE}
+\atleft{650}{184}{\sz{18.5}{21}\bfseries\color{muted}THE LAW OF COMPOSITION}
+
+% Both inputs are needed. No arrow from the mass shell to the product assumptions.
+\boxstep{40}{209}{176}{choice}{factor}
+ {\ms{85}{Factorise the mass shell}}{A1--2 \enspace / \enspace P I, II}
+ {In flat phase spacetime retain both sheets of the massive shell. Require a finite-dimensional complex matrix $K(p)$, linear in $p$, satisfying the square identity for every four-momentum.}
+ {$\displaystyle K(p)=A^\mu p_\mu,\qquad K(p)^2=p^\mu p_\mu\,\mathbf 1_N.$}
+
+\boxstep{650}{209}{176}{choice}{law}
+ {\ms{3789}{A universal local product}}{A11--16, A18 \enspace / \enspace P I, II, III}
+ {Require associativity, affine symplectic covariance and ordinary multiplication by constant matrices. At each order use a finite bidifferential operator with symbol $p_n$ graded as in \ms{3798}{A18}.}
+ {$\displaystyle F\star G=\textstyle\sum_{n\ge0}\lambda^n C_n(F,G),\qquad p_n(\xi,t\eta)=t^n p_n(\xi,\eta).$}
+
+\boxstep{40}{415}{176}{theory}{cliff}
+ {\ms{108}{The Clifford relations}}{Eq.\ (85)}
+ {Polarise the square at $p+q$ to obtain the anticommutator.
+ \ms{1562}{Four is the smallest possible dimension.} At this minimum,
+ \ms{1327}{the projector has rank two} on either sheet.}
+ {$\displaystyle \{A^\mu,A^\nu\}=2\eta^{\mu\nu}\mathbf 1_N,\qquad N_{\min}=4.$}
+
+\boxstep{650}{415}{176}{ded}{canonical}
+ {\ms{2972}{Canonical contractions}}{Eqs.\ (55), (62), (71)}
+ {Neutrality and associativity fix the matrix contraction.
+ Covariance and grading select powers of the Poisson operator.
+ \ms{2988}{$C_0(I,I)=I$ fixes $a_0=1$}. \ms{1178}{Associativity fixes $a_n$ given $a_1$.}}
+ {$\displaystyle C_n(F,G)=a_n F\bid^{\,n}G,\qquad a_n=\frac{a_1^n}{n!}.$}
+
+\boxstep{40}{621}{176}{choice}{generator}
+ {\wa{205}{Select the massive sector}}{A3--4, A6--8 \enspace / \enspace P II, III, IV}
+ {Choose the minimal representation $\gamma^\mu$ and smooth real $\kappa_\mu$.
+ For $m>0$ and $\Delta=\sqrt{\kappa^\mu\kappa_\mu}>0$, take a nonzero shell
+ density $\Wz$ in the full rank-two block selected by $\Pi_+$.}
+ {$\displaystyle \Hk=\gamma^\mu\kappa_\mu-mc^2\Id,\quad
+   \Pi_+=\tfrac12(\Id+\gamma^\mu\kappa_\mu/\Delta).$}
+
+\boxstep{650}{621}{176}{choice}{adjoint}
+ {\ms{2415}{Fix the signed response}}{A12 \enspace / \enspace P III, V \enspace / \enspace Eq.\ (72)}
+ {For real $\lambda$, require $(F\star G)^\dd=G^\dd\star F^\dd$.
+ \ms{2426}{This forces $a_1$ to be purely imaginary.} Choose the signed response on a unit canonical pair by first-order matching.}
+ {$\displaystyle \overline{a_1}=-a_1,\qquad \operatorname{Im}a_1=\tfrac12
+       \quad\Longrightarrow\quad a_1=\tfrac i2.$}
+
+\boxstep{40}{827}{176}{ded}{classical}
+ {\ms{4049}{The classical zero sector}}{Eqs.\ (29), (86)}
+ {On the mass shell $\Delta=mc^2$, so $\Hk\Pi_+=(\Delta-mc^2)\Pi_+=0$.
+ The projected density therefore satisfies both constraints as a distribution on phase space.}
+ {$\displaystyle \Wz=\Pi_+\Wz\Pi_+\ne0 \quad\Longrightarrow\quad
+   \Hk\Wz=0=\Wz\Hk.$}
+
+\boxstep{650}{827}{176}{theory}{moyal}
+ {\ms{3850}{The unique Weyl--Moyal product}}{Eqs.\ (73), (87)}
+ {\ms{3815}{The exponential satisfies all the product assumptions.}
+ \wa{259}{Its weakly continuous extension} to one distributional argument is unique given agreement on smooth densities.}
+ {$\displaystyle F\star G=F\exp\!\left(\frac{i\lambda}{2}\bid\right)G,\qquad C_0(F,G)=FG.$}
+\down{factor}{cliff} \down{cliff}{generator} \down{generator}{classical}
+\down{law}{canonical} \down{canonical}{adjoint} \down{adjoint}{moyal}
+\draw[rail] (classical.south)--(325,1024)--(935,1024)--(moyal.south);
+\fill[arrow] (630,1024) circle[radius=3.3bp];
+\draw[flow] (630,1024)--(630,1048);
+
+\begin{scope}[shift={(0,88)}]
+% Continue the classical sector by the left equation with a constant shift.
+\panel{40}{960}{1180}{112}{choice}{shift}
+\atleft{60}{985}{\sz{24}{28}\bfseries\color{choice}\wa{349}{Preserve the selected spectral sector}}
+\atright{1200}{985}{\color{choice}\reftext{A21 \enspace / \enspace P II, IV \enspace / \enspace Eq.\ (82)}}
+\atleft{60}{1020}{\sz{19.4}{23}Take a formal ensemble $\Wl=\sum_{n\ge0}\lambda^n\mathbf W_n$ with $\mathbf W_n^\dd=\mathbf W_n$ at every order.}
+\atleft{60}{1047}{\sz{19.4}{23}Require the left constraint with one real constant $\eps$, independent of $\lambda$.}
+\midtext{1010}{1031}{\sz{24}{28}$\displaystyle(\Hk-\eps\Id)\star\Wl=0.$}
+
+% First take the adjoint, then compare the zeroth coefficient with the classical kernel.
+\panel{40}{1102}{1180}{172}{ded}{value}
+\down{shift}{value}
+\atleft{60}{1129}{\sz{23.5}{26}\color{ded}\bfseries\wa{141}{The two spectral equations}}
+\atright{595}{1129}{\color{ded}\reftext{A12, A15 \enspace / \enspace Eq.\ (83)}}
+\node[anchor=north west,inner sep=0pt,text width=536bp] at (60,1153)
+ {\sz{19.2}{23.1}\raggedright\hyphenpenalty=10000
+ By \wa{316}{constant matrix neutrality}, $(\eps\Id)\star\Wl=\eps\Wl$.
+ Since $\Hk^\dd=\Hk$ and $\Wl^\dd=\Wl$, the adjoint of the left equation gives the right equation.\par};
+\midtext{325}{1241}{\sz{23.5}{27}$\displaystyle
+  \Hk\star\Wl=\eps\Wl=\Wl\star\Hk.$}
+\draw[ded,line width=2.25bp,-{Stealth[length=9bp,width=10bp]}] (610,1183)--(650,1183);
+\atleft{666}{1129}{\sz{23.5}{26}\color{ded}\bfseries\wa{371}{Why the spectral value vanishes}}
+\atright{1200}{1129}{\color{ded}\reftext{Eqs.\ (29), (83)}}
+\node[anchor=north west,inner sep=0pt,text width=530bp] at (666,1153)
+ {\sz{19.2}{23.1}\raggedright\hyphenpenalty=10000  Compare the coefficient of $\lambda^0$ with Eq.\ (29). Since
+ $\Wz\ne0$ and $\eps$ is a constant, this single coefficient
+ determines the spectral value of the entire series.\par};
+\midtext{935}{1241}{\sz{24.5}{28}$\displaystyle
+ \eps\Wz=C_0(\Hk,\Wz)=\Hk\Wz=0\quad\Longrightarrow\quad\boldsymbol{\eps=0}.$}
+
+% The formal equations precede the physical comparison in Section 4.
+\panel{40}{1274}{1180}{54}{theory}{pair}
+\atleft{60}{1301}{\sz{22.5}{25}\bfseries\color{theory}\wa{386}{The two formal constraints}}
+\midtext{679}{1301}{\sz{24.5}{28}$\displaystyle\Hk\star\Wl=0=\Wl\star\Hk.$}
+\atright{1200}{1301}{\color{theory}\reftext{Eqs.\ (84), (89)}}
+\begin{scope}[shift={(0,64)}]
+\panel{40}{1294}{1180}{105}{choice}{physical}
+\down{pair}{physical}
+\atleft{60}{1319}{\sz{23.5}{26}\bfseries\color{choice}\ms{4126}{Identify the action scale and specialise to minimal coupling}}
+\atright{1200}{1319}{\color{choice}\reftext{A19 \enspace / \enspace P III, V \enspace / \enspace Eq.\ (74) and \S 4}}
+\atleft{60}{1353}{\sz{19.4}{23}Comparison with experiment fixes $a_1\lambda=i\hbar/2$, so $\lambda=\hbar$.}
+\atleft{60}{1378}{\sz{19.4}{23}Choose a real electromagnetic potential $A_\mu$ in a fixed gauge.}
+\midtext{924}{1364}{\sz{24.5}{27}$\displaystyle\kappa_\mu(x,p)=cp_\mu-qA_\mu(x).$}
+
+% The result is the pair of equations. Existence of a particular solution is separate.
+\draw[flow] (physical.south)--(630,1429);
+\fill[navy] (40,1429) rectangle (1220,1619);
+\fill[theory] (40,1429) rectangle (46,1619);
+\atleft{63}{1455}{\sz{16}{20}\color{ice}\bfseries MAIN RESULT \quad / \quad \ms{4271}{SECTION 4}}
+\midtext{630}{1493}{\rmfamily\sz{34.5}{39}\color{white}\ms{4271}{The two-sided Dirac--Wigner equations}}
+\midtext{630}{1546}{\sz{30}{34}\color{white}$\displaystyle
+   \mathbf H\star_{\hbar}\mathbf W=0=\mathbf W\star_{\hbar}\mathbf H,
+   \qquad \mathbf H=\gamma^\mu(cp_\mu-qA_\mu)-mc^2\Id.$}
+\midtext{630}{1590}{\sz{19.5}{23}\color{white}%
+   The \ms{4126}{Wigner transform of the Dirac density-matrix equations} at $x_1$ and \ms{4443}{$x_2$} gives \ms{4271}{this same pair, order by order}.}
+
+\panel{40}{1635}{1180}{75}{scope}{limits}
+\atleft{60}{1672}{\sz{19}{22}\color{scope}\bfseries \ms{3954}{Scope}}
+\atleft{153}{1660}{\sz{18.4}{22}The result assumes an admissible formal ensemble. Existence for general interacting generators remains open.}
+\atleft{153}{1686}{\sz{18.4}{22}The Wigner comparison assumes sufficient regularity. Smoothness alone cannot justify the local expansion at finite $\hbar$.}
+
+\atleft{40}{1745}{\sz{15.8}{19}\color{muted}%
+  \textbf{P I}\enspace Relativity\qquad \textbf{P II}\enspace Informational completeness\qquad
+  \textbf{P III}\enspace Universality and consistency of composition\qquad
+  \textbf{P IV}\enspace Preservation of admissibility\qquad \textbf{P V}\enspace Correspondence}
+\end{scope}
+\end{scope}
+\end{tikzpicture}
+\end{document}
