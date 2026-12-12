@@ -302,5 +302,117 @@ theorem theorem_distributional_argument_from_graded_fields
   | generator_left => exact left_sector n
   | generator_right => exact right_sector n
 
+/-!
+## Why the spectral value in Eq. (83) vanishes
+
+Ansatz 21 continues the selected sector by Eq. (82). The shift ε is a single real
+constant, independent of the formal parameter. The classical constraint (29) and
+a nonzero leading distribution then fix its value. No equation for transport is used.
+-/
+
+/-- Extend A15 to the singular ensemble. For the shift by ε times the identity,
+only the zeroth coefficient changes. Test functions determine the weak action,
+so it suffices to check the identity on regular ensembles. -/
+theorem lemma_constant_shift_of_weak_left_action
+    (C : CoefficientFamily) (neutral : ansatz_constant_matrix_neutrality C)
+    (action : DistributionAction) (extends_product : ansatz_weak_extension C action)
+    (H : SmoothMatrixSymbol) (ε : ℝ) (k : ℕ) (W : EnsembleDistribution) :
+    action .generator_left k (H - constant_matrix ((ε : ℂ) • 1)) W =
+      action .generator_left k H W - (if k = 0 then (ε : ℂ) else 0) • W := by
+  let shift := constant_matrix ((ε : ℂ) • 1)
+  let scalar : ℂ := if k = 0 then (ε : ℂ) else 0
+  have subtraction_is_weak :
+      weak_action (fun V => action .generator_left k H V - scalar • V) := by
+    intro i j φ
+    exact test_pairing.range.sub_mem ((extends_product .generator_left k H).1 i j φ)
+      (test_pairing.range.smul_mem scalar (lemma_single_test i j φ))
+  have agreement (F : SmoothMatrixSymbol) :
+      action .generator_left k (H - shift) (regular_ensemble F) =
+        action .generator_left k H (regular_ensemble F) - scalar • regular_ensemble F := by
+    have scalar_product : shift * F = (ε : ℂ) • F := by
+      apply Subtype.ext
+      funext z
+      change ((ε : ℂ) • (1 : SpinMatrix)) * F.val z = (ε : ℂ) • F.val z
+      rw [smul_mul_assoc, one_mul]
+    have shift_term : C k shift F = scalar • F := by
+      rw [(neutral k ((ε : ℂ) • 1) F).1]
+      by_cases order_zero : k = 0 <;> simp [scalar, order_zero, ← scalar_product, shift]
+    rw [(extends_product .generator_left k (H - shift)).2 F,
+      (extends_product .generator_left k H).2 F]
+    change regular_ensemble (C k (H - shift) F) = regular_ensemble (C k H F) - _
+    rw [map_sub, LinearMap.sub_apply, shift_term, map_sub, map_smul]
+  exact congrFun (lemma_weak_action_ext (extends_product .generator_left k (H - shift)).1
+    subtraction_is_weak agreement) W
+
+/-- Eq. (82) implies the left equality in Eq. (83). Only k = 0 contributes
+to the shift in the coefficient of order n, where it multiplies W n. -/
+theorem theorem_shifted_constraint_gives_left_spectral_equation
+    (C : CoefficientFamily) (neutral : ansatz_constant_matrix_neutrality C)
+    (action : DistributionAction) (extends_product : ansatz_weak_extension C action)
+    (H : SmoothMatrixSymbol) (W : ℕ → EnsembleDistribution) (ε : ℝ)
+    (shifted_constraint :
+      ansatz_weak_left_zero_sector action (H - constant_matrix ((ε : ℂ) • 1)) W) :
+    ∀ n, (∑ k ∈ Finset.range (n+1), action .generator_left k H (W (n-k))) =
+      (ε : ℂ) • W n := by
+  intro n
+  have at_order := shifted_constraint n
+  simp only [lemma_constant_shift_of_weak_left_action C neutral action extends_product,
+    Finset.sum_sub_distrib] at at_order
+  apply (sub_eq_zero.mp at_order).trans
+  rw [Finset.sum_eq_single_of_mem 0 (by simp)]
+  · rw [ite_eq_left rfl, Nat.sub_zero]
+  · intro k _ positive_order
+    rw [ite_eq_right positive_order]
+    exact zero_smul ℂ (W (n-k))
+
+/-- At order zero, Eq. (83) reads H W₀ = ε W₀. Eq. (29) makes the left side
+zero, and W₀ ≠ 0 permits cancellation. A formal series of spectral values would
+only have its constant term fixed by this argument. -/
+theorem lemma_nonzero_classical_ensemble_forces_zero_spectral_value
+    (H : SmoothMatrixSymbol) (W : ℕ → EnsembleDistribution) (ε : ℝ)
+    (nonzero_leading_term : W 0 ≠ 0)
+    (classical_constraint : mixed_multiplication .generator_left H (W 0) = 0)
+    (left_equation : ∀ n, distribution_product_order .generator_left n H W = (ε : ℂ) • W n) :
+    ε = 0 := by
+  have scalar_annihilates_ensemble : (ε : ℂ) • W 0 = 0 := by
+    simpa [distribution_product_order, lemma_distribution_order_zero, classical_constraint]
+      using (left_equation 0).symm
+  exact_mod_cast (smul_eq_zero.mp scalar_annihilates_ensemble).resolve_right nonzero_leading_term
+
+/-- From the shifted constraint (82) to both equations (84) and (89).
+For a proposed self-adjoint series with nonzero classical data, the selected
+product is Moyal and the spectral value is forced to vanish. Adjunction gives
+the right equation. This also yields the commutator hierarchy by subtraction. -/
+theorem theorem_two_sided_equations_from_shifted_sector
+    (C : CoefficientFamily) (admissible : ansatz_graded_field_product (gamma_axis 0) C)
+    (action : DistributionAction) (extends_product : ansatz_weak_extension C action)
+    (κ : PhasePoint → FourMomentum) (b : ℝ) (H : SmoothMatrixSymbol)
+    (generator : ∀ z, H.val z = four_component_factor (κ z) - b • 1)
+    (W : ℕ → EnsembleDistribution)
+    (state_real : ∀ n, weak_dirac_adjoint (gamma_axis 0) (W n) = W n)
+    (nonzero_leading_term : W 0 ≠ 0)
+    (classical_constraint : mixed_multiplication .generator_left H (W 0) = 0)
+    (ε : ℝ) (shifted_constraint :
+      ansatz_weak_left_zero_sector action (H - constant_matrix ((ε : ℂ) • 1)) W) :
+    ε = 0 ∧ C = moyal_family ∧ action = distribution_moyal_coefficient ∧
+      ∀ n side, distribution_product_order side n H W = 0 := by
+  have neutral : ansatz_constant_matrix_neutrality C := by
+    obtain ⟨_, _, _, _, neutrality, _, _⟩ := admissible
+    exact neutrality
+  have left_equation := theorem_shifted_constraint_gives_left_spectral_equation
+    C neutral action extends_product H W ε shifted_constraint
+  have selected_action := lemma_graded_extension_equals_moyal _
+    lemma_time_gamma_is_dirac_metric.2 C admissible action extends_product
+  have spectral_value := lemma_nonzero_classical_ensemble_forces_zero_spectral_value
+    H W ε nonzero_leading_term classical_constraint (by rwa [selected_action] at left_equation)
+  have left_sector : ansatz_weak_left_zero_sector action H W := by
+    intro n
+    apply (left_equation n).trans
+    rw [spectral_value, Complex.ofReal_zero]
+    exact zero_smul ℂ (W n)
+  obtain ⟨product, extension, equations, _⟩ := theorem_distributional_argument_from_graded_fields
+    C admissible action extends_product κ b H generator W state_real left_sector
+  exact ⟨spectral_value, product, extension, equations⟩
+
 end MassShell.CompositionAndTransport
 end

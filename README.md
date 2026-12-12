@@ -2,18 +2,38 @@
 
 This repository formalises selected arguments from Mark Everitt's *Quantum Mechanics as a Relativistic Statistical Theory* in Lean 4, using Mathlib. The equation and ansatz numbers in the source refer to the manuscript dated 14 October 2026. [Read the public preprint on arXiv](https://arxiv.org/abs/2608.29353).
 
-Note: most of this material in this repo is AI generated from the paper. The first step was to re-express using ChatGPT the paper in a theorem proof (see [mass_shell_argument.pdf](mass_shell_argument.pdf)) format and check this structure with a flow diagram (see [mass_shell_flow.pdf](mass_shell_flow.pdf)). Then numerous iterations of generating Lean code, inspecting it for obvious missing martial or other issues were then used until this version, deemed good enough to share, was created.
+**[Recovery of the two-sided Dirac–Wigner equations](Mathematical-proof-flow.pdf)**
 
-As this stage it is an intellectual curiosity and I do not yet claim it substantiated the claims made in my original manuscript.
+The diagram follows the mass-shell and composition arguments to Eqs. (84) and (89),
+then identifies the physical scale and the minimally coupled generator in Section 4.
+Select a heading to open the corresponding Lean source.
+To rebuild the [revised diagram](Dirac-Wigner-proof-flow.tex), run
+`pdflatex -jobname=Mathematical-proof-flow Dirac-Wigner-proof-flow.tex` twice.
+The earlier [diagram source](Mathematical-proof-flow.tex) includes the separate
+free-particle existence argument.
+
+Most of this material was generated with AI assistance. The
+[initial argument](mass_shell_argument.pdf) and [original diagram](mass_shell_flow.pdf)
+record the development of the formalisation. The mathematical proof flow above
+follows the main argument. I regard this as work in progress and make
+no claim that formalisation alone substantiates the physical argument.
 
 ## Reading the argument
 
-The joint result for a distribution-valued ensemble is
-`theorem_distributional_argument_from_graded_fields` in [WeakAdjoint.lean](WeakAdjoint.lean).
-It starts with a proposed product, an action on distributions and a proposed formal
-state. It identifies the product and action, then derives the two-sided equations
-and all-order preservation in the Dirac self-adjoint sector. Definitions beginning
-with `ansatz_` mark assumptions. The numbering below follows the paper.
+Start with `theorem_two_sided_equations_from_shifted_sector` in
+[WeakAdjoint.lean](WeakAdjoint.lean). This theorem takes the left constraint (82)
+with an unknown real constant $\epsilon$. Given a nonzero classical ensemble in
+the selected kernel and a proposed Dirac self-adjoint continuation, it identifies
+the product and its weak action, proves $\epsilon=0$ and derives the two equations
+
+$$
+H_\kappa\star W_\lambda=0=W_\lambda\star H_\kappa.
+$$
+
+For $\kappa_\mu=cp_\mu-qA_\mu$ and $\lambda=\hbar$, these are the two
+Dirac–Wigner equations in the formal, fixed-gauge comparison of Section 4.
+The [existence theorem for massive free data](#existence-for-general-massive-free-data)
+is a separate result. Definitions beginning with `ansatz_` mark assumptions.
 
 ### From the square identity to the matrix algebra
 
@@ -44,7 +64,12 @@ is its response to a unit canonical pair.
   formulation. The permitted tensors and dimensional balance supply A18 through
   `lemma_balanced_field_product_is_graded`.
 
-With the ordinary zeroth-order product, associativity gives $a_n=a_1^n/n!$.
+Both routes **derive the classical limit**. At order zero the reduction gives
+$C_0(F,G)=a_0FG$. By A15, $C_0(I,I)=I$, so $a_0=1$. The proof is
+`theorem_classical_limit_from_reduction`. The field assumptions no longer
+include an independent equality for $C_0$ on arbitrary fields.
+
+Associativity then gives $a_n=a_1^n/n!$.
 Adjoint compatibility makes $a_1$ purely imaginary. A signed response of $1/2$
 on the unit pair sets $a_1=i/2$ in the convention of Eqs. (42) and (72).
 The identification $\lambda=\hbar$ in A19 is a separate physical input.
@@ -52,18 +77,34 @@ The identification $\lambda=\hbar$ in A19 is a separate physical input.
 ### Which spectral assumptions are needed?
 
 [WeakAdjoint.lean](WeakAdjoint.lean) proves that the action with one distributional
-argument is uniquely determined by agreement on smooth densities and weak continuity
-against compactly supported test functions. It extends the Dirac adjoint law to
-that action at every order. For the explicit four-component pencil and real
+argument is unique among linear weak extensions agreeing on smooth densities.
+For each output entry and compactly supported smooth test, the definition
+`weak_action` represents the result by pairing the input against a matrix of tests.
+The Dirac adjoint law extends to this action at every order. For the explicit
+four-component pencil and real
 $\kappa$, Lean derives $H_\kappa^\ddagger=H_\kappa$ using the metric $\gamma^0$.
 
-Take a real formal parameter and require $W_n^\ddagger=W_n$ at **every** order,
-as in the reality conditions after Eq. (41). The left zero-sector equation (A21)
-then gives
+### Why the spectral value in Eq. (83) is zero
+
+For the left constraint $(H_\kappa-\epsilon I)\star W_\lambda=0$,
+A15 and weak extension give $H_\kappa\star W_\lambda=\epsilon W_\lambda$.
+The coefficient of order zero is fixed by the ordinary product and the
+classical kernel condition in Eq. (29),
 
 $$
-0=(H_\kappa\star W_\lambda)^\ddagger
-  = W_\lambda\star H_\kappa.
+\epsilon W_0=C_0(H_\kappa,W_0)=H_\kappa W_0=0.
+$$
+
+Since $W_0\ne 0$ and $\epsilon$ is a single real constant, $\epsilon=0$.
+If the spectral value were a series in $\lambda$, this argument would fix
+only its constant term. The proof is
+`lemma_nonzero_classical_ensemble_forces_zero_spectral_value`.
+
+For a real formal parameter and $W_n^\ddagger=W_n$ at every order, the
+adjoint law now gives
+
+$$
+0=(H_\kappa\star W_\lambda)^\ddagger=W_\lambda\star H_\kappa.
 $$
 
 Consequently A20 follows. The converse fails even with nonzero classical shell
@@ -85,14 +126,34 @@ are separate questions.
 
 ## Existence for general massive free data
 
-Let `F` be a matrix of distributions on full phase space, let `H = K(p) − mI` be the free generator, and take nonzero mass `m`. Then `F` occurs as the leading term of a formal solution of **both** Moyal equations exactly when
+Let $F$ be a matrix of distributions on full phase space. With physical
+mass $m>0$ take $H_{\rm free}=c(\gamma^\mu p_\mu-mcI)$. The argument of
+`free_generator` is the momentum scale $mc$, and the Lean generator is
+$H=H_{\rm free}/c$. This constant rescaling preserves both zero equations.
 
-1. `H F = 0` and `F H = 0` under ordinary distributional multiplication, and
-2. `p^μ ∂F/∂x^μ = 0` entrywise, in the sense of distributions.
+**Self-adjoint ensembles.** See [RealFreeContinuation.lean](RealFreeContinuation.lean).
+The theorem `theorem_real_free_continuation_iff`
+proves that a two-sided formal solution with $W_0=F$ and $W_n^\ddagger=W_n$
+at every order exists exactly when
 
-The datum may vary in spacetime and may occupy either or both massive sheets. It is specified on full phase space. Given compatible data, the proof constructs the even coefficients of an auxiliary distribution by a recurrence involving the momentum Euler operator and the spacetime wave operator. Applying the two shifted Dirac factors produces a formal solution with the prescribed leading term. Conversely, subtracting the squared left and right equations gives free transport. Each coefficient requires finitely many derivatives. For nonzero leading data, multiplying a solution by `1 + cℏ` gives different continuations as `c` varies.
+$$
+F^\ddagger=F,\qquad HF=0,\qquad p^\mu\partial_\mu F=0.
+$$
 
-The Lean statement is `MassShell.CompositionAndTransport.free_continuation_iff` in [FreeShellExistence.lean](FreeShellExistence.lean). The [mathematical proof](FreeShellExistence.pdf) gives the explicit recurrence and its derivation. The theorem concerns the free generator and a formal deformation parameter.
+Adjunction gives $FH=0$. Construct a two-sided solution $U$ by the complex
+criterion below. Its adjoint also solves both equations. The mean
+$W=(U+U^\ddagger)/2$ has the required reality and preserves the leading datum.
+For compatible free data this constructs a series satisfying A21 and A20.
+
+**General complex ensembles.** The theorem `free_continuation_iff` in
+[FreeShellExistence.lean](FreeShellExistence.lean) requires both $HF=0$ and
+$FH=0$ together with free transport. These three conditions are necessary and
+sufficient. The [mathematical proof](FreeShellExistence.pdf) gives the recurrence,
+the Dirac factors and the self-adjoint corollary.
+
+The datum may vary in spacetime and occupy either or both massive sheets.
+For nonzero $F$, multiplying a solution by $1+\alpha\lambda$ with a real
+constant $\alpha$ of inverse action gives distinct continuations as $\alpha$ varies.
 
 [SmoothSupport.lean](SmoothSupport.lean) proves that a formal series of globally
 smooth fields satisfying A21 vanishes coefficient by coefficient when the generator
@@ -101,6 +162,14 @@ zero, invertibility forces the field to vanish off shell and continuity extends
 this to the shell. At each subsequent order the terms involving lower coefficients
 vanish by induction. Distributional coefficients allow nonzero shell data.
 
+## Formal series and finite action
+
+Section 4 compares the formal coefficients with a fixed-gauge Wigner transform.
+The exact shifted potential has a finite differential expansion for polynomial
+potentials. Smoothness alone does not justify summing a local Taylor expansion
+at fixed $\hbar$. See `theorem_smooth_jet_does_not_determine_endpoint` in
+[MassShell.lean](MassShell.lean).
+
 ## Checking the proof
 
 With [Elan](https://lean-lang.org/install/) installed, open a terminal in the directory containing `lakefile.toml` and run:
@@ -108,7 +177,13 @@ With [Elan](https://lean-lang.org/install/) installed, open a terminal in the di
 ```sh
 lake exe cache get
 lake build
+lake env lean Audit.lean
 ```
+
+[Audit.lean](Audit.lean) inspects the transitive axiom dependencies of the
+15 project modules, including private and generated declarations. It fails if
+a project axiom or a dependency outside `propext`, `Classical.choice` and
+`Quot.sound` appears. The audit runs separately from the build.
 
 The project pins Lean and Mathlib to version 4.36.0. To inspect the hypotheses and proof steps interactively, open this directory in VS Code with the Lean 4 extension and select `MassShell.lean`.
 
