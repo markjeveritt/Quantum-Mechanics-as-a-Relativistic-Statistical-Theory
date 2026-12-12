@@ -4,8 +4,10 @@ This repository formalises selected arguments from Mark Everitt's *Quantum Mecha
 
 **[Recovery of the two-sided Dirac–Wigner equations](Mathematical-proof-flow.pdf)**
 
-The diagram follows the mass-shell and composition arguments to Eqs. (84) and (89),
-then identifies the physical scale and the minimally coupled generator in Section 4.
+The diagram derives the Clifford relations from the mass-shell factorisation,
+identifies the matrix fields being composed and then introduces the law of
+composition. It follows the argument through Eqs. (84) and (89) to the
+two-sided Dirac–Wigner equations in Section 4.
 Select a heading to open the corresponding Lean source.
 To rebuild the [revised diagram](Dirac-Wigner-proof-flow.tex), run
 `pdflatex -jobname=Mathematical-proof-flow Dirac-Wigner-proof-flow.tex` twice.
@@ -41,6 +43,27 @@ In [MassShell.lean](MassShell.lean), polarisation of the off-shell square gives
 the Clifford relations. The theorem `theorem_four_is_minimal` establishes that
 four is the smallest positive dimension of a complex realisation. Choosing the
 minimal representation (A3) then gives rank two for the selected massive sector.
+
+In [CliffordFields.lean](CliffordFields.lean),
+`theorem_clifford_generators_generate_full_matrix_algebra` constructs all
+sixteen matrix units from the four explicit Clifford generators using
+ordinary multiplication and complex linear combinations. The rank-two
+restriction concerns the selected state. The generators act on the full
+four-component space.
+
+Include smooth complex scalar fields on phase space $\Gamma$, acting as
+multiples of the identity. The theorem
+`theorem_smooth_matrix_algebra_from_clifford_generators` shows that the
+resulting ordinary algebra is exactly
+
+$$
+\mathcal A=C^\infty(\Gamma,M_4(\mathbb C)),\qquad
+F(z)=\sum_{i,j} f_{ij}(z) E_{ij}.
+$$
+
+The two arguments $F,G$ of Eq. (40) belong to this algebra. A11 and A12
+introduce a universal formal product on it. The derivation of $\mathcal A$
+uses no property of that product.
 
 ### Reduction to canonical Poisson contractions
 
@@ -181,7 +204,7 @@ lake env lean Audit.lean
 ```
 
 [Audit.lean](Audit.lean) inspects the transitive axiom dependencies of the
-15 project modules, including private and generated declarations. It fails if
+16 project modules, including private and generated declarations. It fails if
 a project axiom or a dependency outside `propext`, `Classical.choice` and
 `Quot.sound` appears. The audit runs separately from the build.
 
