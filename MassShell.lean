@@ -11,10 +11,11 @@ can throughout Part I be taken to be `Matrix (Fin N) (Fin N) ℂ`.
 ## Reading the proof
 
 For the minimal complex factor, start with `theorem_four_is_minimal`.
-For the universal product, start with `theorem_exists_unique_product_from_field_ansatze`.
-For the complete smooth-state implication in Section 5, start with
-`theorem_minimal_argument_from_field_ansatze`. For singular states, see
-`theorem_distribution_bimodule_associativity` and `theorem_nonzero_free_shell_solution`.
+For the universal product, start with `theorem_canonical_poisson_contractions_from_fields`
+and `theorem_exists_unique_graded_field_product`. The first theorem precedes normalisation.
+For the real distributional sector of Section 5, see WeakAdjoint.lean.
+The smooth implication `theorem_minimal_argument_from_field_ansatze` uses A20 and A21
+separately. SmoothSupport.lean explains the restriction this places on smooth states.
 
 * A2 imposes the off-shell square. Polarisation gives the Clifford relations. Four is
   the minimum positive complex matrix size. The rest-sector generators act as the Pauli
@@ -22,8 +23,10 @@ For the complete smooth-state implication in Section 5, start with
 * A12 allows a finite local differential polynomial at each point. Translation invariance
   forces constant coefficients. Canonical covariance on fields implies covariance of the
   polynomial. Matrix neutrality and associativity determine the matrix extension.
-* Dimensional balance gives the order grading. Canonical covariance then gives Eq. (61). Associativity on three
-  exponential fields gives Eq. (69), and the coefficient recurrence gives Eq. (71).
+* A18 can be imposed directly on the local symbols. Alternatively the more restrictive
+  contraction count of A17 gives A18 by dimensional balance. The classification uses
+  only the grading and canonical covariance of the scalar symbols. Associativity on
+  three exponential fields gives Eq. (69), and the recurrence gives Eq. (71).
 * Compatibility with the Dirac adjoint gives conjugate(aₙ) = (−1)ⁿ aₙ. In particular
   the first coefficient is purely imaginary. The signed Weyl normalisation of a single
   unit canonical pair fixes its imaginary part at 1/2. Thus a₁ = i/2 and Eq. (73)
@@ -1356,8 +1359,9 @@ def ansatz_continues_left_zero_sector (C : CoefficientFamily) (H : SmoothMatrixS
 realisation. W is a formal sequence of smooth-symbol representatives. The leading
 datum is arbitrary inside the selected block. Universal composition is introduced
 on these matrix symbols. Matrix contraction, reduction to powers of P and the reduced
-associativity identity are proved from the coefficient-level assumptions. A20 and A21 are distinct premises. No existence of a global formal
-solution for arbitrary initial data is asserted. -/
+associativity identity are proved from the coefficient-level assumptions.
+This implication takes A20 and A21 as premises for general complex states.
+For the self-adjoint sector, WeakAdjoint.lean derives A20 from A21. -/
 theorem theorem_from_mass_shell_to_transport_and_spectral_equations
     (factor : FourMomentum →ₗ[ℝ] SpinMatrix)
     (ansatz_square_identity : ansatz_reproduces_minkowski_square factor)
@@ -2443,6 +2447,25 @@ theorem theorem_adjoint_forces_coefficient_phase (C : CoefficientFamily) (a : �
     mul_smul_comm, mul_one, smul_mul_assoc, square] at h
   simpa using congrArg (fun A : SpinMatrix => A 0 0) h
 
+/-- Having reduced the matrix multiplication to its scalar operator, classify that
+operator using covariance and homogeneity. Evaluating it on a unit canonical pair
+recovers the coefficient directly from C, independently of the polynomial witness. -/
+theorem lemma_poisson_contractions_from_scalar_locality
+    (C : CoefficientFamily) (p : ℕ → DifferentialSymbol)
+    (locality : ansatz_scalar_locality C p)
+    (covariance : ∀ n, ansatz_symplectic_covariance (p n))
+    (grading : ∀ n, ansatz_order_homogeneity n (p n))
+    (assoc : ansatz_matrix_associativity C) (neutral : ansatz_constant_matrix_neutrality C) :
+    ∀ n (F G : S), (C n F G : Symbol) = oriented_response C n • poisson_power n F G := by
+  have reduction (n : ℕ) (F G : S) :
+      (C n F G : Symbol) = scalar_coefficient p n • poisson_power n F G := by
+    rw [theorem_neutral_extension C p locality assoc neutral,
+      theorem_canonical_form_of_scalar_symbol n _ (covariance n) (grading n), map_smul]
+    rfl
+  intro n F G
+  rw [lemma_canonical_test_response C _ reduction n]
+  exact reduction n F G
+
 theorem theorem_selection_from_dirac_adjoint (C : CoefficientFamily) (p : ℕ → DifferentialSymbol)
     (locality : ansatz_scalar_locality C p) (covariance : ∀ n, ansatz_symplectic_covariance (p n))
     (grading : ∀ n, ansatz_order_homogeneity n (p n)) (assoc : ansatz_matrix_associativity C)
@@ -2450,19 +2473,15 @@ theorem theorem_selection_from_dirac_adjoint (C : CoefficientFamily) (p : ℕ �
     (metric : SpinMatrix) (square : metric*metric=1)
     (adjoint : ansatz_dirac_adjoint_compatibility metric C) (scale : ansatz_oriented_weyl_scale C) :
     ∀ n (F G : S), (C n F G : Symbol) = moyal_coefficient n F G := by
-  have reduction (n : ℕ) (F G : S) : (C n F G : Symbol) = scalar_coefficient p n • poisson_power n F G := by
-    rw [theorem_neutral_extension C p locality assoc neutral,
-      theorem_canonical_form_of_scalar_symbol n _ (covariance n) (grading n), map_smul]
-    rfl
+  have reduction :=
+    lemma_poisson_contractions_from_scalar_locality C p locality covariance grading assoc neutral
   have phase := theorem_adjoint_forces_coefficient_phase C _ reduction metric square adjoint 1
   have real_zero := congrArg Complex.re phase
   simp at real_zero
-  have first : scalar_coefficient p 1 = Complex.I/2 := by
+  have first : oriented_response C 1 = Complex.I/2 := by
     apply Complex.ext
     · simp; linarith
-    · rw [show (scalar_coefficient p 1).im = 1/2 from by
-        rw [← lemma_canonical_test_response C _ reduction 1]; exact scale]
-      norm_num [Complex.div_ofNat_im]
+    · simpa [ansatz_oriented_weyl_scale, Complex.div_ofNat_im] using scale
   apply theorem_smooth_composition_is_moyal C p locality covariance grading assoc neutral classical_limit
   intro F G
   rw [reduction, reduction, first, ← smul_sub, weyl_transport, smul_smul]
@@ -2931,6 +2950,36 @@ theorem theorem_field_covariance_forces_symbol_covariance (C : CoefficientFamily
     ext j <;> simp [phase_pullback, phase_coordinate]
   simpa only [zero,lemma_local_symbol_from_fields C p locality,map_zero,Complex.exp_zero,one_mul] using e
 
+/-- A14 lets us recover the scalar differential operator everywhere from its
+polynomial at the origin. This argument works before classifying that polynomial. -/
+theorem lemma_scalar_locality_from_translations
+    (C : CoefficientFamily) (p : ℕ → PhasePoint → DifferentialSymbol)
+    (locality : ansatz_local_differential_coordinates C p)
+    (translations : ansatz_field_translation_invariance C) :
+    ansatz_scalar_locality C (fun n => p n 0) := by
+  intro n F G i k j z
+  have local_value := locality n F G i k j z
+  rw [theorem_translation_forces_constant_coefficients C p locality translations n z] at local_value
+  exact local_value
+
+/-- Eq. (62) for matrix fields. Begin with arbitrary finite bidifferential symbols.
+A18 requires only scaling of the second covector. Translations, symplectic covariance,
+associativity and matrix neutrality determine the contractions. The remaining scalar
+is the actual response on a unit canonical pair. Its value is still free here. -/
+theorem theorem_canonical_poisson_contractions_from_fields
+    (C : CoefficientFamily) (p : ℕ → PhasePoint → DifferentialSymbol)
+    (locality : ansatz_local_differential_coordinates C p)
+    (translations : ansatz_field_translation_invariance C)
+    (covariance : ansatz_field_symplectic_covariance C)
+    (grading : ∀ n, ansatz_order_homogeneity n (p n 0))
+    (assoc : ansatz_matrix_associativity C) (neutral : ansatz_constant_matrix_neutrality C) :
+    ∀ n (F G : SmoothMatrixSymbol),
+      (C n F G : Symbol) = oriented_response C n • poisson_power n F G :=
+  lemma_poisson_contractions_from_scalar_locality C (fun n => p n 0)
+    (lemma_scalar_locality_from_translations C p locality translations)
+    (theorem_field_covariance_forces_symbol_covariance C p locality covariance)
+    grading assoc neutral
+
 /-- Selection directly from translation and canonical covariance of the fields. -/
 theorem theorem_selection_from_field_ansatze (C : CoefficientFamily)
     (p : ℕ → PhasePoint → DifferentialSymbol)
@@ -2944,13 +2993,10 @@ theorem theorem_selection_from_field_ansatze (C : CoefficientFamily)
     (adjoint : ansatz_dirac_adjoint_compatibility metric C)
     (scale : ansatz_oriented_weyl_scale C) :
     ∀ n (F G : S), (C n F G : Symbol) = moyal_coefficient n F G := by
-  apply theorem_selection_from_dirac_adjoint C (fun n => p n 0) _ _
+  exact theorem_selection_from_dirac_adjoint C (fun n => p n 0)
+    (lemma_scalar_locality_from_translations C p locality translations)
+    (theorem_field_covariance_forces_symbol_covariance C p locality covariance)
     grading assoc neutral classical_limit metric square adjoint scale
-  · intro n F G i k j z
-    have local_value := locality n F G i k j z
-    rw [theorem_translation_forces_constant_coefficients C p locality translations n z] at local_value
-    exact local_value
-  · exact theorem_field_covariance_forces_symbol_covariance C p locality covariance
 end
 end MassShell.CompositionAndTransport
 
@@ -3706,33 +3752,87 @@ theorem theorem_moyal_symbol_dimensionally_balanced (n : ℕ) :
   · intro j; simp
   · simp [repeated,moyal_polynomial]
 
-/-- The field-product assumptions used in the existence and uniqueness theorem. -/
-def ansatz_field_product_requirements (metric : SpinMatrix) (C : CoefficientFamily) : Prop :=
-  (∃ p, ansatz_local_differential_coordinates C p ∧
-    ∀ n, ansatz_dimensionally_balanced_symbol n (p n 0)) ∧ ansatz_field_translation_invariance C ∧
-  ansatz_field_symplectic_covariance C ∧ ansatz_matrix_associativity C ∧
-  ansatz_constant_matrix_neutrality C ∧ (∀ F G, C 0 F G = F*G) ∧
+/-- The two product theorems differ in what they require of the local polynomial.
+All other field assumptions, including the signed first-order response, coincide. -/
+def ansatz_field_product_with_symbol_condition
+    (condition : ℕ → DifferentialSymbol → Prop) (metric : SpinMatrix) (C : CoefficientFamily) : Prop :=
+  (∃ p, ansatz_local_differential_coordinates C p ∧ ∀ n, condition n (p n 0)) ∧
+  ansatz_field_translation_invariance C ∧ ansatz_field_symplectic_covariance C ∧
+  ansatz_matrix_associativity C ∧ ansatz_constant_matrix_neutrality C ∧
+  (∀ F G, C 0 F G = F * G) ∧
   ansatz_dirac_adjoint_compatibility metric C ∧ ansatz_oriented_weyl_scale C
 
+/-- Take A18 directly. The polynomial may contain any derivative monomials
+consistent with this grading and the field symmetries. -/
+def ansatz_graded_field_product :=
+  ansatz_field_product_with_symbol_condition ansatz_order_homogeneity
+
+/-- The original dimensional formulation specifies the available tensors and
+counts powers of action in a contraction diagram. -/
+def ansatz_field_product_requirements :=
+  ansatz_field_product_with_symbol_condition ansatz_dimensionally_balanced_symbol
+
+/-- A17 with dimensional balance is a sufficient way of supplying A18. -/
+theorem lemma_balanced_field_product_is_graded {metric : SpinMatrix} {C : CoefficientFamily}
+    (admissible : ansatz_field_product_requirements metric C) :
+    ansatz_graded_field_product metric C := by
+  obtain ⟨⟨p, locality, balanced⟩, other_requirements⟩ := admissible
+  exact ⟨⟨p, locality, fun n =>
+    theorem_dimensional_balance_implies_symbol_grading n _ (balanced n)⟩, other_requirements⟩
+
+/-- Check the constructed product against precisely the premises used for uniqueness. -/
+theorem lemma_moyal_satisfies_graded_field_assumptions
+    (metric : SpinMatrix) (metric_squares_to_identity : metric * metric = 1) :
+    ansatz_graded_field_product metric moyal_family := by
+  obtain ⟨locality, _, grading, associativity, neutrality, classical_limit, _⟩ :=
+    theorem_moyal_admissible
+  refine ⟨⟨fun order _ => moyal_polynomial order, locality, grading⟩,
+    theorem_constructed_field_translation, theorem_constructed_field_covariance,
+    associativity, neutrality, classical_limit,
+    theorem_constructed_dirac_adjoint metric metric_squares_to_identity, ?_⟩
+  -- Evaluate the first coefficient on the oriented canonical pair.
+  unfold ansatz_oriented_weyl_scale
+  rw [lemma_canonical_test_response moyal_family moyal_weight lemma_family_agrees]
+  norm_num [moyal_weight, Complex.div_ofNat_im]
+
+/-- For a proposed product the shape of its coefficients follows from the assumptions.
+A canonical pair fixes the signed scale after the symbol classification. -/
+theorem lemma_graded_field_product_equals_moyal
+    (metric : SpinMatrix) (metric_squares_to_identity : metric * metric = 1)
+    (product : CoefficientFamily) (admissible : ansatz_graded_field_product metric product) :
+    product = moyal_family := by
+  obtain ⟨⟨symbol, locality, grading⟩, translations, covariance, associativity,
+    neutrality, classical_limit, adjoint, signed_response⟩ := admissible
+  have selected := theorem_selection_from_field_ansatze product symbol locality
+    translations covariance grading associativity neutrality classical_limit
+    metric metric_squares_to_identity adjoint signed_response
+  -- Equality of products means equality at every order and for every pair of fields.
+  funext order
+  apply LinearMap.ext
+  intro F
+  apply LinearMap.ext
+  intro G
+  exact Subtype.ext ((selected order F G).trans (lemma_family_agrees order F G).symm)
+
+/-- Existence and uniqueness with A18 supplied directly. No contraction diagram
+or dimensional counting rule is needed as an input to the classification. -/
+theorem theorem_exists_unique_graded_field_product
+    (metric : SpinMatrix) (metric_squares_to_identity : metric * metric = 1) :
+    ∃! product, ansatz_graded_field_product metric product := by
+  exact ⟨moyal_family, lemma_moyal_satisfies_graded_field_assumptions metric
+    metric_squares_to_identity, lemma_graded_field_product_equals_moyal metric
+    metric_squares_to_identity⟩
+
+/-- The original existence and uniqueness result follows by checking the extra
+dimensional condition on the witness and applying graded uniqueness to each candidate. -/
 theorem theorem_exists_unique_product_from_field_ansatze (metric : SpinMatrix) (sq : metric*metric=1) :
     ∃! C : CoefficientFamily, ansatz_field_product_requirements metric C := by
-  have old := theorem_moyal_admissible
-  refine ⟨moyal_family, ⟨⟨fun n _ => moyal_polynomial n,old.1,theorem_moyal_symbol_dimensionally_balanced⟩,
-    theorem_constructed_field_translation,theorem_constructed_field_covariance,
-    theorem_moyal_smooth_associativity,theorem_moyal_neutrality,old.2.2.2.2.2.1,
-    theorem_constructed_dirac_adjoint metric sq,?_⟩,?_⟩
-  · unfold ansatz_oriented_weyl_scale
-    rw [lemma_canonical_test_response moyal_family moyal_weight (fun n F G => lemma_family_agrees n F G)]
-    norm_num [moyal_weight,Complex.div_ofNat_im]
-  · rintro C ⟨⟨p,loc,balanced⟩,trans,cov,assoc,neutral,cl,adj,scale⟩
-    have selected := theorem_selection_from_field_ansatze C p loc trans cov
-      (fun n => theorem_dimensional_balance_implies_symbol_grading n _ (balanced n)) assoc neutral cl metric sq adj scale
-    funext n
-    apply LinearMap.ext
-    intro F
-    apply LinearMap.ext
-    intro G
-    exact Subtype.ext ((selected n F G).trans (lemma_family_agrees n F G).symm)
+  have graded := lemma_moyal_satisfies_graded_field_assumptions metric sq
+  refine ⟨moyal_family, ⟨⟨fun n _ => moyal_polynomial n, theorem_moyal_admissible.1,
+    theorem_moyal_symbol_dimensionally_balanced⟩, graded.2⟩, ?_⟩
+  intro C admissible
+  exact lemma_graded_field_product_equals_moyal metric sq C
+    (lemma_balanced_field_product_is_graded admissible)
 end
 end MassShell.CompositionAndTransport
 
@@ -4056,8 +4156,9 @@ end MassShell.Wigner
 
 namespace MassShell.CompositionAndTransport
 noncomputable section
-/-- The Section 5 chain, with field symmetries and the Dirac adjoint among the
-product hypotheses. The first-order complex matching identity is derived. -/
+/-- Section 5 for smooth states without a state reality assumption. The name refers
+to the paper's section. This theorem gives sufficient conditions, with A20 and A21
+supplied separately. See WeakAdjoint.lean for the reduction in the self-adjoint sector. -/
 theorem theorem_minimal_argument_from_field_ansatze
     (factor : FourMomentum →ₗ[ℝ] SpinMatrix)
     (ansatz_square_identity : ansatz_reproduces_minkowski_square factor)
@@ -4081,15 +4182,8 @@ theorem theorem_minimal_argument_from_field_ansatze
       (J * B * J = -B ∧ b • (W 1 z - J * W 1 z * J) = -(J * B)) ∧
       (∀ n, (∑ r ∈ Finset.range (n+1), moyal_coefficient r H (W (n-r))) = 0 ∧
         (∑ r ∈ Finset.range (n+1), moyal_coefficient r (W (n-r)) H) = 0) := by
-  obtain ⟨⟨p,locality,balanced⟩,translations,covariance,assoc,neutral,cl,adjoint,scale⟩ :=
-    product_assumptions
-  have selected := theorem_selection_from_field_ansatze C p locality translations covariance
-    (fun n => theorem_dimensional_balance_implies_symbol_grading n _ (balanced n))
-    assoc neutral cl metric metric_square adjoint scale
-  have family_eq : C = moyal_family := by
-    funext n
-    ext F G : 2
-    exact Subtype.ext ((selected n F G).trans (lemma_family_agrees n F G).symm)
+  have family_eq := lemma_graded_field_product_equals_moyal metric metric_square C
+    (lemma_balanced_field_product_is_graded product_assumptions)
   subst C
   exact corollary_transport_for_the_constructed_product factor ansatz_square_identity κ b
     mass_positive z on_shell Hₛ ansatz_generator Wₛ density

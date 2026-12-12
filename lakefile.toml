@@ -11,5 +11,6 @@ name = "MassShell"
 roots = [
   "MassShell", "FreeShellAffine", "FreeShellRadial", "FreeShellRecursion",
   "FreeShellDirac", "FreeShellSeries", "FreeShellSquare", "FreeShellLeading",
-  "FreeShellBridge", "FreeShellNecessity", "FreeShellExistence"
+  "FreeShellBridge", "FreeShellNecessity", "FreeShellExistence",
+  "WeakAdjoint", "SectorMinimality", "SmoothSupport"
 ]
