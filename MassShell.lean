@@ -14,6 +14,7 @@ For the minimal complex factor, start with `theorem_four_is_minimal`.
 For the universal product, start with `theorem_canonical_poisson_contractions_from_fields`
 and `theorem_exists_unique_graded_field_product`. The first theorem precedes normalisation.
 For the real distributional sector of Section 5, see WeakAdjoint.lean.
+RealFreeContinuation.lean constructs the formal state for compatible massive free data.
 The smooth implication `theorem_minimal_argument_from_field_ansatze` uses A20 and A21
 separately. SmoothSupport.lean explains the restriction this places on smooth states.
 
@@ -25,8 +26,9 @@ separately. SmoothSupport.lean explains the restriction this places on smooth st
   polynomial. Matrix neutrality and associativity determine the matrix extension.
 * A18 can be imposed directly on the local symbols. Alternatively the more restrictive
   contraction count of A17 gives A18 by dimensional balance. The classification uses
-  only the grading and canonical covariance of the scalar symbols. Associativity on
-  three exponential fields gives Eq. (69), and the recurrence gives Eq. (71).
+  only the grading and canonical covariance of the scalar symbols. At order zero,
+  A15 fixes the scalar to one in `theorem_classical_limit_from_reduction`.
+  Associativity on three exponential fields gives Eq. (69) and hence Eq. (71).
 * Compatibility with the Dirac adjoint gives conjugate(aₙ) = (−1)ⁿ aₙ. In particular
   the first coefficient is purely imaginary. The signed Weyl normalisation of a single
   unit canonical pair fixes its imaginary part at 1/2. Thus a₁ = i/2 and Eq. (73)
@@ -34,7 +36,8 @@ separately. SmoothSupport.lean explains the restriction this places on smooth st
 * A20 constrains a state at all orders. A21 selects its spectral sector. There are
   associative left and right actions with one distributional argument. A nonzero
   spacetime-homogeneous free state satisfies both zero-eigenvalue equations to all
-  orders. General state continuation from arbitrary initial data is a separate problem.
+  orders. For general massive free data, the self-adjoint continuation criterion is
+  `theorem_real_free_continuation_iff`. General interacting existence remains open.
 * For Eq. (86), `theorem_projected_density_on_measured_shell` handles a locally finite
   measure carried on the shell. The local simple-root graph formula is `delta_chart_measure`.
   On each massive free sheet its transverse Jacobian weight is 1/(2|p₀|).
@@ -2980,7 +2983,34 @@ theorem theorem_canonical_poisson_contractions_from_fields
     (theorem_field_covariance_forces_symbol_covariance C p locality covariance)
     grading assoc neutral
 
-/-- Selection directly from translation and canonical covariance of the fields. -/
+/-- At order zero the canonical reduction gives a scalar multiple of ordinary
+matrix multiplication. Evaluate at the identity twice to fix this scalar by A15. -/
+theorem theorem_classical_limit_from_reduction (C : CoefficientFamily)
+    (p : ℕ → PhasePoint → DifferentialSymbol)
+    (locality : ansatz_local_differential_coordinates C p)
+    (translations : ansatz_field_translation_invariance C)
+    (covariance : ansatz_field_symplectic_covariance C)
+    (grading : ∀ n, ansatz_order_homogeneity n (p n 0))
+    (assoc : ansatz_matrix_associativity C) (neutral : ansatz_constant_matrix_neutrality C) :
+    ∀ F G, C 0 F G = F * G := by
+  have order_zero := theorem_canonical_poisson_contractions_from_fields C p locality
+    translations covariance grading assoc neutral 0
+  simp only [poisson_power, pow_zero, lemma_operator_one] at order_zero
+  -- Take a single diagonal entry so the only unknown is the scalar a₀.
+  have identity := order_zero (constant_matrix 1) (constant_matrix 1)
+  rw [(neutral 0 1 _).1, ite_eq_left rfl] at identity
+  have entry := congrArg (fun X : Symbol => X 0 0 0) identity
+  have normalised : oriented_response C 0 = 1 := by
+    change ((1 : SpinMatrix) * 1) 0 0 =
+      oriented_response C 0 * ((1 : SpinMatrix) * 1) 0 0 at entry
+    simpa using entry.symm
+  intro F G
+  apply Subtype.ext
+  rw [order_zero, normalised, one_smul]
+  rfl
+
+/-- Selection from the field assumptions. Derive the classical limit before
+applying the adjoint and signed first-order normalisation. -/
 theorem theorem_selection_from_field_ansatze (C : CoefficientFamily)
     (p : ℕ → PhasePoint → DifferentialSymbol)
     (locality : ansatz_local_differential_coordinates C p)
@@ -2988,11 +3018,12 @@ theorem theorem_selection_from_field_ansatze (C : CoefficientFamily)
     (covariance : ansatz_field_symplectic_covariance C)
     (grading : ∀ n, ansatz_order_homogeneity n (p n 0))
     (assoc : ansatz_matrix_associativity C) (neutral : ansatz_constant_matrix_neutrality C)
-    (classical_limit : ∀ F G, C 0 F G = F * G)
     (metric : SpinMatrix) (square : metric * metric = 1)
     (adjoint : ansatz_dirac_adjoint_compatibility metric C)
     (scale : ansatz_oriented_weyl_scale C) :
     ∀ n (F G : S), (C n F G : Symbol) = moyal_coefficient n F G := by
+  have classical_limit := theorem_classical_limit_from_reduction C p locality
+    translations covariance grading assoc neutral
   exact theorem_selection_from_dirac_adjoint C (fun n => p n 0)
     (lemma_scalar_locality_from_translations C p locality translations)
     (theorem_field_covariance_forces_symbol_covariance C p locality covariance)
@@ -3753,13 +3784,13 @@ theorem theorem_moyal_symbol_dimensionally_balanced (n : ℕ) :
   · simp [repeated,moyal_polynomial]
 
 /-- The two product theorems differ in what they require of the local polynomial.
-All other field assumptions, including the signed first-order response, coincide. -/
+A15 already fixes the product on constants. The classical limit for all fields
+is a consequence of the canonical reduction on either route. -/
 def ansatz_field_product_with_symbol_condition
     (condition : ℕ → DifferentialSymbol → Prop) (metric : SpinMatrix) (C : CoefficientFamily) : Prop :=
   (∃ p, ansatz_local_differential_coordinates C p ∧ ∀ n, condition n (p n 0)) ∧
   ansatz_field_translation_invariance C ∧ ansatz_field_symplectic_covariance C ∧
   ansatz_matrix_associativity C ∧ ansatz_constant_matrix_neutrality C ∧
-  (∀ F G, C 0 F G = F * G) ∧
   ansatz_dirac_adjoint_compatibility metric C ∧ ansatz_oriented_weyl_scale C
 
 /-- Take A18 directly. The polynomial may contain any derivative monomials
@@ -3784,11 +3815,11 @@ theorem lemma_balanced_field_product_is_graded {metric : SpinMatrix} {C : Coeffi
 theorem lemma_moyal_satisfies_graded_field_assumptions
     (metric : SpinMatrix) (metric_squares_to_identity : metric * metric = 1) :
     ansatz_graded_field_product metric moyal_family := by
-  obtain ⟨locality, _, grading, associativity, neutrality, classical_limit, _⟩ :=
+  obtain ⟨locality, _, grading, associativity, neutrality, _⟩ :=
     theorem_moyal_admissible
   refine ⟨⟨fun order _ => moyal_polynomial order, locality, grading⟩,
     theorem_constructed_field_translation, theorem_constructed_field_covariance,
-    associativity, neutrality, classical_limit,
+    associativity, neutrality,
     theorem_constructed_dirac_adjoint metric metric_squares_to_identity, ?_⟩
   -- Evaluate the first coefficient on the oriented canonical pair.
   unfold ansatz_oriented_weyl_scale
@@ -3802,9 +3833,9 @@ theorem lemma_graded_field_product_equals_moyal
     (product : CoefficientFamily) (admissible : ansatz_graded_field_product metric product) :
     product = moyal_family := by
   obtain ⟨⟨symbol, locality, grading⟩, translations, covariance, associativity,
-    neutrality, classical_limit, adjoint, signed_response⟩ := admissible
+    neutrality, adjoint, signed_response⟩ := admissible
   have selected := theorem_selection_from_field_ansatze product symbol locality
-    translations covariance grading associativity neutrality classical_limit
+    translations covariance grading associativity neutrality
     metric metric_squares_to_identity adjoint signed_response
   -- Equality of products means equality at every order and for every pair of fields.
   funext order
@@ -3814,8 +3845,8 @@ theorem lemma_graded_field_product_equals_moyal
   intro G
   exact Subtype.ext ((selected order F G).trans (lemma_family_agrees order F G).symm)
 
-/-- Existence and uniqueness with A18 supplied directly. No contraction diagram
-or dimensional counting rule is needed as an input to the classification. -/
+/-- Existence and uniqueness with A18 supplied directly. The proof derives
+both the contraction form and ordinary multiplication at order zero. -/
 theorem theorem_exists_unique_graded_field_product
     (metric : SpinMatrix) (metric_squares_to_identity : metric * metric = 1) :
     ∃! product, ansatz_graded_field_product metric product := by

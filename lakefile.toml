@@ -12,5 +12,5 @@ roots = [
   "MassShell", "FreeShellAffine", "FreeShellRadial", "FreeShellRecursion",
   "FreeShellDirac", "FreeShellSeries", "FreeShellSquare", "FreeShellLeading",
   "FreeShellBridge", "FreeShellNecessity", "FreeShellExistence",
-  "WeakAdjoint", "SectorMinimality", "SmoothSupport"
+  "WeakAdjoint", "SectorMinimality", "SmoothSupport", "RealFreeContinuation"
 ]
