@@ -1,0 +1,334 @@
+\documentclass{article}
+\usepackage[paperwidth=1808bp,paperheight=2260bp,margin=0pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[default]{sourcesanspro}
+\usepackage{tikz,ragged2e}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[unicode,hidelinks,pdftitle={From the mass shell to the two-sided Dirac-Wigner equations}]{hyperref}
+\pagestyle{empty}
+\definecolor{ink}{HTML}{112F43}
+\definecolor{muted}{HTML}{415B6A}
+\definecolor{rule}{HTML}{CEDADC}
+\definecolor{premise}{HTML}{96540B}
+\definecolor{premisebg}{HTML}{FFF6E6}
+\definecolor{proof}{HTML}{00665F}
+\definecolor{proofbg}{HTML}{EFF8F5}
+\definecolor{result}{HTML}{174A88}
+\definecolor{resultbg}{HTML}{E8F1FE}
+\definecolor{scope}{HTML}{6A497B}
+\definecolor{scopebg}{HTML}{F6F2FA}
+\definecolor{dark}{HTML}{0D3F55}
+\newcommand{\repo}{https://github.com/markjeveritt/Quantum-Mechanics-as-a-Relativistic-Statistical-Theory}
+\newcommand{\revision}{6d1623a161d1d3fb5e1b3a96a9064bba1ece68bc}
+\newcommand{\src}[3]{\href{\repo/blob/\revision/#1.lean\#L#2}{#3}}
+\newcommand{\adj}{\ddagger}
+\newcommand{\Pbid}{\overleftrightarrow{\mathcal P}}
+\newcommand{\sz}[2]{\fontsize{#1bp}{#2bp}\selectfont}
+\newcommand{\lab}[3]{\node[anchor=west,inner sep=0] at (#1,#2) {#3};}
+\newcommand{\legend}[4]{
+  \fill[#3] (#1,#2) circle[radius=5bp];
+  \lab{#1+14}{#2}{\sz{15}{18}\bfseries\color{#3}#4}}
+% Column, row, key, colour, label, module, declaration line, heading and statement.
+\newcommand{\step}[9]{%
+  \node[minimum width=388bp,minimum height=140bp,inner sep=0bp,
+    rounded corners=6bp,outer sep=0bp,fill=#4bg,draw=#4!58!white,line width=1.2bp]
+    (#3) at (#1,#2) {};
+  \node[anchor=north west,inner sep=0bp] at ($(#3.north west)+(15,12)$)
+    {\sz{13.2}{16}\bfseries\color{#4}#5};
+  \node[anchor=north west,inner sep=0bp] at ($(#3.north west)+(15,34)$)
+    {\sz{20.3}{23}\bfseries\color{ink}\src{#6}{#7}{#8}};
+  \node[anchor=north west,inner sep=0bp,text width=358bp,align=left]
+    at ($(#3.north west)+(15,65)$) {\sz{16.4}{20.0}\color{ink}\RaggedRight #9\par};
+}
+\tikzset{flow/.style={line width=1.75bp,draw=muted,rounded corners=4bp,
+       -{Stealth[length=9bp,width=8bp]},shorten >=1bp},
+       context/.style={flow,dash pattern=on 6bp off 4bp,draw=muted!83!white}}
+\newcommand{\go}[2]{\draw[flow] (#1) -- (#2);}
+\newcommand{\intro}[2]{\draw[context] (#1) -- (#2);}
+\pdfobjcompresslevel=0
+\begin{document}
+\noindent
+\begin{tikzpicture}[remember picture,overlay,shift={(current page.north west)},
+    x=1bp,y=-1bp,font=\sffamily,text=ink]
+\fill[dark] (0,0) rectangle (1808,9);
+\lab{50}{44}{\sz{15.2}{18}\bfseries\color{proof}QUANTUM MECHANICS AS A RELATIVISTIC STATISTICAL THEORY \hspace{15bp} / \hspace{15bp} MATHEMATICAL PROOF FLOW}
+\node[anchor=east,inner sep=0] at (1758,44) {\sz{15}{18}\color{muted}Lean 4.36.0 \enspace / \enspace \href{\repo/tree/\revision}{6d1623a161d1} \enspace / \enspace Select a heading to open the Lean source on GitHub};
+\lab{50}{96}{\rmfamily\sz{42}{48}From mass-shell factorisation to the two-sided Dirac--Wigner equations}
+\legend{56}{153}{premise}{Assumption or choice}
+\legend{285}{153}{proof}{Deduction}
+\legend{428}{153}{result}{Theorem}
+\legend{557}{153}{scope}{Scope or counterexample}
+\draw[flow] (811,153) -- (868,153);
+\lab{882}{153}{\sz{15.5}{18}Mathematical input};
+\draw[context] (1062,153) -- (1119,153);
+\lab{1134}{153}{\sz{15.5}{18}New assumption, case or interpretation};
+\lab{1461}{153}{\sz{15.5}{18}A1--A21 refer to the ans\"atze.}
+\draw[rule,line width=1bp] (50,182) -- (1758,182);
+
+% 1. Relativistic kinematics
+\step{244}{290}{square}{premise}
+  {A1--2  /  P I, II}{MassShell}{85}
+  {Off-shell factorisation}
+  {In flat spacetime take a linear matrix factor $K(p)$ with $K(p)^2=p^\mu p_\mu I$ for every real four-momentum.}
+
+\step{684}{290}{clifford}{proof}
+  {A2  /  P I, II}{MassShell}{108}
+  {Clifford relations}
+  {Polarise the square identity at $p+q$. This gives $\{K(p),K(q)\}=2p^\mu q_\mu I$.}
+
+\step{1124}{290}{size}{proof}
+  {A3  /  P II \quad CHOICE OF MINIMUM}{MassShell}{1562}
+  {Four components suffice}
+  {Four divides every admissible positive complex dimension. The explicit pencil attains four. Choose this minimum.}
+
+\step{1564}{290}{sector}{proof}
+  {A4  /  P II \quad A7--8  /  DOMAIN}{MassShell}{1327}
+  {Rank two on either sheet}
+  {On the massive shell the normalised factor is traceless and squares to $I$. The selected projector has rank two. Retain the full block.}
+
+\step{244}{497}{local}{premise}
+  {A11--14  /  P I, III}{MassShell}{2884}
+  {Local composition of fields}
+  {At each order take a universal bilinear differential operator of finite order. Impose translation and linear symplectic covariance.}
+
+\step{684}{497}{matrix}{premise}
+  {A15--16  /  P II, III}{MassShell}{998}
+  {Neutrality and associativity}
+  {Require $A\star F=AF$ and $F\star A=FA$ for every constant matrix $A$. Require associative composition of three fields.}
+
+\step{1124}{497}{dimension}{premise}
+  {A17  /  P III \quad DIMENSIONAL ROUTE}{MassShell}{3728}
+  {Available tensors and scales}
+  {Allow only Poisson tensors and dimensionless weights. One first-order contraction fixes the units of $\lambda$ to be action.}
+
+\step{1564}{497}{adjoint}{premise}
+  {A12  /  P III}{MassShell}{2392}
+  {Dirac adjoint}
+  {For real $\lambda$, require the adjoint to reverse the product, $(F\star G)^\adj=G^\adj\star F^\adj$. The physical metric is $\gamma^0$.}
+
+\step{244}{681}{symbol}{proof}
+  {A13--14  /  P I, III}{MassShell}{2941}
+  {Covariant scalar symbol}
+  {Translations remove position and momentum dependence from the coefficients. Symplectic maps acting on both covectors preserve the symbol.}
+
+\step{684}{681}{balance}{proof}
+  {A15--16  /  P II, III}{MassShell}{1028}
+  {Ordinary matrix contraction}
+  {Move each matrix unit through a nested product. Summing over the shared index leaves a scalar differential operator.}
+
+\step{1124}{681}{grading}{proof}
+  {A18  /  P III \quad OR ASSUME DIRECTLY}{MassShell}{3756}
+  {Homogeneity at order $n$}
+  {Dimensional balance gives $p_n(\xi,t\eta)=t^n p_n(\xi,\eta)$. This scaling condition alone can replace the dimensional route.}
+
+\step{1564}{681}{scale}{premise}
+  {EQ. 72  /  P III, V \quad SIGNED CONVENTION}{MassShell}{2415}
+  {First-order normalisation}
+  {Fix the imaginary part of the first-order response on a positively oriented unit canonical pair to $1/2$.}
+
+\step{244}{865}{ordinary}{result}
+  {A12, A15  /  P II, III \quad DERIVED}{MassShell}{2988}
+  {The ordinary product follows}
+  {At $n=0$, $C_0(F,G)=a_0FG$. Neutrality gives $C_0(I,I)=I$, so $a_0=1$. Ordinary multiplication follows for all fields.}
+
+\step{684}{865}{canonical}{result}
+  {EQ. 62  /  P I, II, III}{MassShell}{2972}
+  {Canonical Poisson contractions}
+  {Covariance and grading fix the scalar dependence on a pair of covectors. Thus $C_n(F,G)=a_n F\Pbid^{\,n}G$, with $a_n$ still free.}
+
+\step{1124}{865}{phase}{proof}
+  {EQS. 71--72  /  P III, V}{MassShell}{2472}
+  {The first coefficient}
+  {Reversal gives $\overline{a_n}=(-1)^n a_n$. Thus $a_1$ is purely imaginary. The signed unit response then sets $a_1=i/2$.}
+
+\step{1564}{865}{units}{scope}
+  {A19  /  P III, V \quad EMPIRICAL INPUT}{MassShell}{54}
+  {Identify the action scale}
+  {Comparison with experiment or quantum theory fixes $a_1\lambda=i\hbar/2$. In this convention $\lambda=\hbar$. Lean proves the formal law.}
+
+\step{244}{1049}{recurrence}{proof}
+  {A16  /  P III \quad EQS. 69--71}{MassShell}{370}
+  {Associativity fixes the weights}
+  {Testing three exponentials gives the coefficient law. With $a_0=1$, it yields $(n+1)a_{n+1}=a_1a_n$ and $a_n=a_1^n/n!$.}
+
+\step{684}{1049}{selection}{proof}
+  {A11--16, A18  /  P I, II, III, V}{MassShell}{3831}
+  {Every candidate agrees}
+  {The contraction form, recurrence and signed response fix each coefficient to $(i/2)^n F\Pbid^{\,n}G/n!$.}
+
+\step{1124}{1049}{witness}{proof}
+  {EXISTENCE  /  P III}{MassShell}{3815}
+  {Check the Moyal family}
+  {Construct the family and verify locality, grading, covariance, neutrality, associativity, adjunction and the signed response.}
+
+\step{1564}{1049}{analytic}{scope}
+  {SECTION 4 \quad FINITE-$\hbar$ LIMITATION}{MassShell}{3954}
+  {Formal and exact actions}
+  {Two smooth potentials can agree to all orders at a point and differ at an endpoint. A finite-$\hbar$ identity needs extra justification.}
+
+\step{244}{1233}{weak}{premise}
+  {A12  /  P III \quad DISTRIBUTIONS}{WeakAdjoint}{237}
+  {Specify the weak extension}
+  {With one distributional argument, require agreement on smooth densities and a linear action represented on compactly supported tests.}
+
+\step{684}{1233}{moyal}{result}
+  {EQS. 73, 87  /  P III, V}{MassShell}{3850}
+  {Unique formal product}
+  {There is exactly one admissible product in the graded class, $F\star G=F\exp(i\lambda\Pbid/2)G$. Both routes agree.}
+
+\step{1124}{1233}{generator}{premise}
+  {A6--8  /  P III, IV \quad MASSIVE SECTOR}{WeakAdjoint}{205}
+  {Real Clifford generator}
+  {Use the four-component factor $H_\kappa=K(\kappa)-bI$ with real $\kappa,b$ and smooth $H_\kappa$. Its Dirac adjoint is $H_\kappa$.}
+
+\step{1564}{1233}{smooth}{scope}
+  {A21  /  P II, IV \quad REGULAR SHELL}{SmoothSupport}{105}
+  {Why allow distributions?}
+  {If $H_\kappa$ is invertible on a dense set, the left constraint forces every globally smooth coefficient to vanish. A regular shell has this property.}
+
+\step{244}{1417}{action}{result}
+  {ONE DISTRIBUTIONAL ARGUMENT  /  P III}{WeakAdjoint}{259}
+  {Unique weak action}
+  {Agreement on smooth densities determines both actions on singular ensembles. The constructed weak Moyal action satisfies the requirements.}
+
+\step{684}{1417}{dagger}{proof}
+  {A12  /  P III \quad WEAK ADJOINT}{WeakAdjoint}{141}
+  {Adjunction reverses the action}
+  {For a self-adjoint generator, $(H\star W)^\adj=W^\adj\star H$. This holds coefficient by coefficient, including for singular ensembles.}
+
+\step{1124}{1417}{state}{premise}
+  {A21  /  P II, IV \quad GENERAL CASE}{WeakAdjoint}{271}
+  {Select the zero sector}
+  {For a proposed series assume $W_n^\adj=W_n$ at every order and impose $H_\kappa\star W=0$. The left condition selects the spectral sector.}
+
+\step{1564}{1417}{counter}{scope}
+  {A20 DOES NOT IMPLY A21  /  P II, IV}{SectorMinimality}{82}
+  {A counterexample at rest}
+  {Take leading matrix $I+\gamma^0$ and first correction $I$ on a massive rest ensemble. A20 holds, but A21 fails at first order.}
+
+\step{244}{1601}{inputs}{premise}
+  {A4--5, A7--8  /  P II, III, IV \quad FREE CASE}{RealFreeContinuation}{110}
+  {Compatible free data}
+  {Take $m>0$, $H=c(\gamma^\mu p_\mu-mcI)$ and a distribution $F$ with $F^\adj=F$, $HF=0$ and $p^\mu\partial_\mu F=0$. Either sheet is allowed.}
+
+\step{684}{1601}{classical}{proof}
+  {ORDER ZERO  /  P II, IV}{RealFreeContinuation}{110}
+  {One shell equation suffices}
+  {Taking the adjoint of $HF=0$ gives $FH=0$. With free transport this supplies all hypotheses of the complex existence theorem.}
+
+\step{1124}{1601}{right}{result}
+  {EQS. 84, 89  /  P II, III, IV}{WeakAdjoint}{280}
+  {Both Dirac--Wigner equations}
+  {Adjunction gives $W\star H_\kappa=0$ from $H_\kappa\star W=0$. The result is conditional on the proposed self-adjoint series.}
+
+\step{1564}{1601}{preserve}{result}
+  {A10, A20  /  P III, IV \quad DERIVED}{WeakAdjoint}{182}
+  {All-order preservation follows}
+  {The difference gives $[H_\kappa,W]_\star=0$ to all orders (A20). Self-preservation (A10) holds identically since $[H_\kappa,H_\kappa]_\star=0$.}
+
+\step{244}{1785}{aux}{proof}
+  {FREE CASE \quad SCALAR RECURRENCE}{FreeShellRecursion}{178}
+  {Build an auxiliary series}
+  {The companion factor gives scalar shell support. Momentum dilation and the spacetime wave operator generate the even coefficients.}
+
+\step{684}{1785}{lift}{proof}
+  {FREE CASE \quad SUFFICIENCY}{FreeShellExistence}{29}
+  {Lift through both Dirac factors}
+  {Solve the squared equations for $H/c$. Apply both shifted factors and divide by $4(mc)^2$ to obtain a solution $U$ with $U_0=F$.}
+
+\step{1124}{1785}{necessary}{proof}
+  {FREE CASE \quad NECESSITY}{FreeShellNecessity}{21}
+  {Recover free transport}
+  {Order zero gives the free shell equations. Subtracting the squared equations yields $p^\mu\partial_\mu F=0$.}
+
+\step{1564}{1785}{transport}{proof}
+  {A5, A9  /  P III, IV \quad EQ. 88}{MassShell}{4404}
+  {Projected compatibility}
+  {Projecting the first-order commutator onto a smooth spectral block removes the correction term. The projected source must vanish.}
+
+\step{244}{1969}{complex}{scope}
+  {FREE CASE \quad COMPLEX DATA}{FreeShellExistence}{29}
+  {Without the reality condition}
+  {For complex initial data the criterion retains both $HF=0$ and $FH=0$, together with free transport. The solution can be complex.}
+
+\step{684}{1969}{average}{proof}
+  {FREE CASE \quad PRESERVE THE LEADING DATUM}{RealFreeContinuation}{39}
+  {Take the Dirac self-adjoint part}
+  {Set $W=(U+U^\adj)/2$. The equations are linear and adjunction exchanges the two sides. Since $F^\adj=F$, the leading datum is unchanged.}
+
+\step{1124}{1969}{criterion}{result}
+  {FREE CASE \quad NECESSARY AND SUFFICIENT}{RealFreeContinuation}{110}
+  {Self-adjoint continuation}
+  {A self-adjoint two-sided continuation exists exactly for self-adjoint $F$ with $HF=0$ and $p^\mu\partial_\mu F=0$. No series is assumed here.}
+
+\step{1564}{1969}{reaction}{proof}
+  {A9, A20  /  P III, IV \quad SPECTRAL GAP}{MassShell}{4651}
+  {Inter-sector reaction}
+  {Where the gap has a smooth inverse, each off-diagonal correction is fixed by lower orders. The diagonal source must vanish separately.}
+
+% Dashed connectors introduce choices or changes of scope.
+\go{square}{clifford}
+\go{clifford}{size}
+\go{size}{sector}
+\draw[context] (size.south) -- (1124,393) -- (244,393) -- (local.north);
+\draw[context] (684,393) -- (matrix.north);
+\draw[context] (1124,393) -- (dimension.north);
+\draw[context] (1124,393) -- (1564,393) -- (adjoint.north);
+\intro{adjoint}{scale}
+\go{local}{symbol}
+\go{matrix}{balance}
+\go{dimension}{grading}
+\go{balance}{canonical}
+\draw[flow] (symbol.south) -- (244,773) -- (574,773) -- ([xshift=-110bp]canonical.north);
+\draw[flow] (grading.south) -- (1124,773) -- (794,773) -- ([xshift=110bp]canonical.north);
+\go{canonical}{ordinary}
+\go{canonical}{phase}
+\draw[flow] (adjoint.west) -- (1344,497) -- (1344,763) -- (1192,763) -- ([xshift=68bp]phase.north);
+\draw[flow] (scale.south) -- (1564,783) -- (1258,783) -- ([xshift=134bp]phase.north);
+\intro{phase}{units}
+\go{ordinary}{recurrence}
+
+\go{recurrence}{selection}
+\go{canonical}{selection}
+\draw[flow] (phase.south) -- (1124,957) -- (809,957) -- ([xshift=125bp]selection.north);
+\draw[context] ([xshift=90bp]phase.south) -- ([xshift=90bp]witness.north);
+\intro{units}{analytic}
+\go{selection}{moyal}
+\draw[flow] (witness.south) -- (1124,1131) -- (809,1131) -- ([xshift=125bp]moyal.north);
+\intro{moyal}{weak}
+\draw[context] (sector.east) -- (1780,290) -- (1780,1151) -- (1224,1151) -- ([xshift=100bp]generator.north);
+\intro{generator}{smooth}
+\go{weak}{action}
+\draw[flow] (moyal.south) -- (684,1325) -- (354,1325) -- ([xshift=110bp]action.north);
+\go{action}{dagger}
+\draw[flow] ([xshift=-65bp]generator.south) -- (1059,1325) -- (794,1325) -- ([xshift=110bp]dagger.north);
+\intro{generator}{state}
+\intro{state}{counter}
+\go{state}{right}
+\draw[flow] (dagger.south) -- (684,1509) -- (1014,1509) -- ([xshift=-110bp]right.north);
+\go{right}{preserve}
+\go{preserve}{transport}
+
+\intro{action}{inputs}
+\go{inputs}{classical}
+\go{dagger}{classical}
+\draw[flow] (classical.south) -- (684,1693) -- (354,1693) -- ([xshift=110bp]aux.north);
+\go{inputs}{aux}
+\go{aux}{lift}
+\go{lift}{average}
+\intro{aux}{complex}
+\draw[flow] (preserve.east) -- (1780,1601) -- (1780,1969) -- (reaction.east);
+\draw[context] (right.south) -- (1124,1693) -- (1124,1715);
+\go{necessary}{criterion}
+\go{average}{criterion}
+\draw[flow] (criterion.south) -- (1124,2061) -- (904,2061) -- (904,2080);
+\draw[flow] (action.west) -- (27,1417) -- (27,2126) -- (50,2126);
+
+\fill[dark,rounded corners=7bp] (50,2080) rectangle (1758,2172);
+\lab{72}{2108}{\color{white}\sz{16}{20}\bfseries MASSIVE FREE DATA \quad / \quad \src{RealFreeContinuation}{172}{EXISTENCE OF THE STATE AND UNIQUENESS OF ITS COMPOSITION LAW}};
+\lab{72}{2145}{\color{white}\sz{21}{24}The product and weak action are unique. A self-adjoint continuation exists. Its higher coefficients need not be unique.};
+\lab{50}{2202}{\sz{15.5}{18}\color{ink}\bfseries P I \normalfont Relativity \qquad \bfseries P II \normalfont Informational completeness \qquad \bfseries P III \normalfont Universality and consistency of composition \qquad \bfseries P IV \normalfont Preservation of admissibility \qquad \bfseries P V \normalfont Correspondence};
+\lab{50}{2233}{\sz{14.8}{17}\color{muted}Principle labels indicate motivation. The arrows group mathematical steps. The massive free existence theorem does not establish continuation for general interacting generators.};
+\end{tikzpicture}
+\end{document}

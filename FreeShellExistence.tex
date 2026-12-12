@@ -1,7 +1,13 @@
 \documentclass[11pt]{article}
-\usepackage[a4paper,margin=26mm]{geometry}
+\usepackage[a4paper,margin=21mm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \newtheorem*{theorem}{Theorem}
+\newtheorem*{corollary}{Corollary}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{3pt}
+\raggedbottom
 \newcommand{\Ds}{\mathcal D'}
 \newcommand{\id}{\mathbf 1}
 \newcommand{\dd}{\partial}
@@ -9,16 +15,18 @@
 \title{All-order continuation of massive free-shell distributions}
 \author{}\date{}
 \begin{document}
-\maketitle
-\vspace{-2em}
+{\centering\LARGE All-order continuation of massive free-shell distributions\par}
+\vspace{0.8em}
 Let $p_\mu$ be covariant momentum coordinates and $x^\mu$ spacetime coordinates. Use the metric
 $\eta^{\mu\nu}=\diag(1,-1,-1,-1)$. Write $p^\mu=\eta^{\mu\nu}p_\nu$,
 $\dd_\mu=\dd/\dd x^\mu$, $p^2=p^\mu p_\mu$ and sum repeated indices.
-Fix $m\in\mathbb R\setminus\{0\}$. Suppose $\gamma^\mu\gamma^\nu+\gamma^\nu\gamma^\mu
+Write $m$ for the nonzero mass parameter used by the Lean free generator. Suppose $\gamma^\mu\gamma^\nu+\gamma^\nu\gamma^\mu
 =2\eta^{\mu\nu}\id$, and put $K=\gamma^\mu p_\mu$, $H=K-m\id$.
+For physical mass $M>0$ and momentum $p_\mu$, set $m=Mc$.
+The physical generator $H_{\rm free}=cH$ gives equivalent zero-sector equations.
 Take $\mathcal V=M_4(\Ds(\mathbb R^4_x\times\mathbb R^4_p;\mathbb C))$
 with the usual smooth compactly supported test functions.
-Use the formal Moyal product with first contraction
+Use the formal Moyal product in the real parameter $\hbar$ with first contraction
 $\partial_p\otimes\partial_x-\partial_x\otimes\partial_p$ and coefficient $i/2$.
 
 \begin{theorem}
@@ -90,14 +98,42 @@ zero, $(K+m)F(K+m)/(4m^2)=F$ follows from $KF=FK=mF$.
 Each coefficient uses finitely many derivatives and smooth polynomial
 multipliers of $F$, so it is a distribution on the original full phase space.
 \end{proof}
+\section*{Dirac self-adjoint ensembles}
+Use the four-component pencil with $(\gamma^\mu)^\ddagger=\gamma^\mu$
+and $V^\ddagger=\gamma^0 V^\dagger\gamma^0$. For a distribution $u$,
+$\bar u(\phi)=\overline{u(\bar\phi)}$. Apply the adjoint coefficient by
+coefficient. The real parameter $\hbar$ is unchanged by adjunction.
+
+\begin{corollary}
+A formal two-sided free solution $W$ with $W_0=F$ and $W_n^\ddagger=W_n$
+for every $n$ exists if and only if
+\[
+  F^\ddagger=F,\qquad HF=0,\qquad p^\mu\partial_\mu F=0 .
+\]
+\end{corollary}
+\begin{proof}
+Necessity follows from the preceding theorem and reality at order zero.
+Conversely $H^\ddagger=H$ gives $FH=(HF)^\ddagger=0$. The theorem therefore
+supplies a two-sided solution $V$ with $V_0=F$. The weak Moyal actions
+satisfy $(H\star V)^\ddagger=V^\ddagger\star H$ and
+$(V\star H)^\ddagger=H\star V^\ddagger$. Thus $V^\ddagger$ is also a solution.
+By linearity,
+\[
+  W_n=\tfrac12\bigl(V_n+V_n^\ddagger\bigr)
+\]
+is self-adjoint and solves both equations, with $W_0=F$.
+\end{proof}
+This argument constructs a series in the selected sector. For a proposed
+self-adjoint series the left equation alone already implies the right equation
+by adjunction. Subtraction then gives all-order commutator preservation.
+
 \paragraph{A spatially varying example.}
-At $p_*=(m,0,0,0)$ let $P=(\id+\gamma^0)/2$. The leading datum
-$F=\cos(x^1)P\,\delta(p-p_*)$ obeys both ordinary shell equations. Its
-transport equation reduces to $m\partial_0F=0$. Since $U$ has no odd powers,
-the first coefficient of the constructed solution is
+At $p_*=(m,0,0,0)$ let $P=(\id+\gamma^0)/2$. For a nonzero real wave number $k$, the leading datum
+$F=\cos(kx^1)P\,\delta(p-p_*)$ obeys both ordinary shell equations. Its
+transport equation reduces to $m\partial_0F=0$. For the unaveraged construction above, $U$ has no odd powers and
 \[
  W_1=\frac{i}{4m}[\gamma^\mu,\partial_\mu F]
-    =-\frac{i}{4m}\sin(x^1)\,\gamma^1\gamma^0\,\delta(p-p_*).
+    =-\frac{ik}{4m}\sin(kx^1)\,\gamma^1\gamma^0\,\delta(p-p_*).
 \]
 It is nonzero since $(\gamma^1\gamma^0)^2=\id$. Thus even smooth variation of
 the internal density along a spatial coordinate can require a correction.
@@ -106,7 +142,14 @@ the internal density along a spatial coordinate can require a correction.
 The result permits spacetime dependence and distributions on both massive sheets.
 The corrections can contain normal derivatives of shell distributions. The
 construction gives a linear choice of continuation. For $F\ne0$, multiplication
-of a solution by $1+c\hbar$ already gives distinct continuations with the same
-leading datum as $c$ varies. Existence here concerns formal series for the free
-generator.
+of a solution by $1+\alpha\hbar$ already gives distinct continuations with the same
+leading datum as the real constant $\alpha$ of inverse action varies.
+Existence here concerns formal series for the free
+generator. The product and its linear weak extension are unique in the specified
+class. This uniqueness does not extend to $W$.
+
+\paragraph{Lean statements.}
+The complex criterion is \texttt{free\_continuation\_iff}.
+For self-adjoint data see \texttt{theorem\_real\_free\_continuation\_iff}
+in \texttt{RealFreeContinuation.lean}.
 \end{document}
